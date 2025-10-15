@@ -709,19 +709,20 @@ function App() {
                   {analyzing ? (
                     <>
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                      {analysisProgress ? 'Processing...' : 'Analyzing...'}
+                      {analysisProgress ? `Processing... ${analysisProgress.percentage}%` : 'Starting...'}
                     </>
                   ) : (
                     <>
                       <Brain className="w-5 h-5 mr-2" />
-                      Analyze {accounts.length > 100 ? `${accounts.length} Accounts (Background)` : 'Accounts'}
+                      Analyze {accounts.length} Account{accounts.length !== 1 ? 's' : ''}
                     </>
                   )}
                 </Button>
                 
-                {accounts.length > 100 && !analyzing && (
-                  <p className="text-xs text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
-                    ⚡ Large file detected ({accounts.length} accounts). Will process in background with progress tracking.
+                {accounts.length > 20 && !analyzing && (
+                  <p className="text-xs text-blue-700 bg-blue-50 p-3 rounded-lg border border-blue-200 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4" />
+                    <span>Progress tracking enabled for {accounts.length} accounts. You'll see real-time updates and a completion notification.</span>
                   </p>
                 )}
               </CardContent>
