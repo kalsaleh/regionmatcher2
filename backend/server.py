@@ -130,11 +130,15 @@ def analyze_domain(url: Optional[str]) -> tuple:
             detailed = f"Domain analysis: URL contains '{tld}' which is commonly associated with AMER region"
             return "AMER", short, detailed, "High"
     
-    # Default to AMER for .com and unknown
-    if '.com' in url_lower:
-        return "AMER", "Generic .com domain, likely AMER", "Domain analysis: .com domain, typically indicates AMER region (requires deeper analysis for confirmation)", "Medium"
+    # Handle ambiguous TLDs with lower confidence
+    if '.co' in url_lower and not any(tld in url_lower for tld in emea_tlds + apac_tlds + amer_tlds):
+        return "Unknown", "Ambiguous .co domain", "Domain analysis: .co is globally used and doesn't reliably indicate region. Recommend AI analysis for accurate classification.", "Low"
     
-    return "Unknown", "Unable to determine from domain", "Domain analysis: Unable to determine region from domain extension", "Low"
+    # Default to AMER for .com with medium confidence (not high)
+    if '.com' in url_lower:
+        return "AMER", "Generic .com domain, likely AMER", "Domain analysis: .com domain, typically indicates AMER region but requires deeper analysis for confirmation", "Medium"
+    
+    return "Unknown", "Unable to determine from domain", "Domain analysis: Unable to determine region from domain extension. Recommend using AI analysis with web research for accurate classification.", "Low"
 
 
 async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str, use_smart_domain_check: bool = False, use_web_research: bool = False) -> tuple:
