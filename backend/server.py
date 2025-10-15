@@ -351,7 +351,8 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
                 mapped_data,
                 "gemini",
                 "gemini-2.5-pro",
-                request.analysis_depth
+                request.analysis_depth,
+                use_smart_domain_check=True
             )
             account.region = region
             account.short_justification = short_just
