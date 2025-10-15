@@ -133,8 +133,16 @@ def analyze_domain(url: Optional[str]) -> tuple:
     return "Unknown", "Unable to determine from domain", "Domain analysis: Unable to determine region from domain extension", "Low"
 
 
-async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str) -> tuple:
+async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str, use_smart_domain_check: bool = False) -> tuple:
     """AI-powered region analysis using LLM"""
+    
+    # Smart mode: Try domain analysis first for obvious cases
+    if use_smart_domain_check and account_data.get('url'):
+        region, short, detailed, confidence = analyze_domain(account_data.get('url'))
+        if confidence == "High":
+            # Domain is obvious, skip AI for speed
+            logging.info(f"Smart mode: Using domain-only for {account_data.get('name')}")
+            return region, short, detailed, confidence
     
     # Build context from available fields
     context_parts = []
