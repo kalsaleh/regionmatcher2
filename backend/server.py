@@ -90,8 +90,11 @@ class ProgressResponse(BaseModel):
     message: str
 
 
-def analyze_domain(url: str) -> tuple:
+def analyze_domain(url: Optional[str]) -> tuple:
     """Simple domain-based region detection"""
+    if not url:
+        return "Unknown", "No URL provided", "Domain analysis: No URL available for analysis", "Low"
+    
     url_lower = url.lower()
     
     # EMEA domains
