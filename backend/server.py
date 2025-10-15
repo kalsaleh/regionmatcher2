@@ -337,7 +337,8 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
                 mapped_data,
                 "anthropic",
                 "claude-4-sonnet-20250514",
-                request.analysis_depth
+                request.analysis_depth,
+                use_smart_domain_check=True
             )
             account.region = region
             account.short_justification = short_just
