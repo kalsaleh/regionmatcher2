@@ -354,7 +354,7 @@ async def process_batch_with_progress(job_id: str, request: AnalysisRequest):
     """Process accounts in batches with progress tracking"""
     total = len(request.accounts)
     processed = 0
-    batch_size = 10  # Process 10 at a time
+    batch_size = 15  # Increased from 10 for better throughput
     
     analysis_progress[job_id] = {
         "status": "processing",
@@ -365,8 +365,8 @@ async def process_batch_with_progress(job_id: str, request: AnalysisRequest):
     }
     
     try:
-        # Limit concurrent AI requests
-        max_concurrent = 5
+        # Increased concurrent requests for faster processing
+        max_concurrent = 12  # Increased from 5
         semaphore = asyncio.Semaphore(max_concurrent)
         
         # Process in batches
