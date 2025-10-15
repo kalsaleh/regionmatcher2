@@ -22,11 +22,17 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Create the main app without a prefix with increased max upload size
 app = FastAPI()
+
+# Increase max upload size to 100MB
+app.router.default_response_class.max_age = 100 * 1024 * 1024
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+
+# Store analysis progress
+analysis_progress = {}
 
 
 # Define Models
