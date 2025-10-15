@@ -516,7 +516,7 @@ function App() {
                         Map Your Data Fields
                       </h3>
                       <p className="text-xs text-gray-700 mb-3">
-                        Select which columns contain each type of information. Name and URL are required.
+                        Select which columns contain each type of information. Only Name is required.
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
@@ -533,12 +533,13 @@ function App() {
                           </Select>
                         </div>
                         <div>
-                          <Label className="text-xs font-semibold">Company URL *</Label>
-                          <Select value={fieldMapping.url || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, url: val})}>
+                          <Label className="text-xs font-semibold">Company URL (Optional)</Label>
+                          <Select value={fieldMapping.url || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, url: val || null})}>
                             <SelectTrigger className="h-9 text-sm" data-testid="field-url">
-                              <SelectValue placeholder="Select column" />
+                              <SelectValue placeholder="Not used" />
                             </SelectTrigger>
                             <SelectContent>
+                              <SelectItem value="__none__">Not used</SelectItem>
                               {columns.map(col => (
                                 <SelectItem key={col} value={col}>{col}</SelectItem>
                               ))}
