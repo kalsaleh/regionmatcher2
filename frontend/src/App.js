@@ -548,6 +548,44 @@ function App() {
                         </p>
                       </div>
                     </div>
+                    
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-emerald-200 bg-emerald-50/50 hover:border-emerald-300 transition-colors">
+                      <Checkbox 
+                        id="ai_claude_research"
+                        checked={selectedMethods.includes('ai_claude_research')}
+                        onCheckedChange={() => toggleMethod('ai_claude_research')}
+                        data-testid="method-claude-research"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="ai_claude_research" className="text-base font-medium cursor-pointer flex items-center gap-2">
+                          <Globe className="w-4 h-4" />
+                          AI + Web Research - Claude Sonnet 4
+                          <Badge variant="secondary" className="ml-2 bg-emerald-100">New</Badge>
+                        </Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Scrapes company website for real context before AI analysis
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-teal-200 bg-teal-50/50 hover:border-teal-300 transition-colors">
+                      <Checkbox 
+                        id="ai_gemini_research"
+                        checked={selectedMethods.includes('ai_gemini_research')}
+                        onCheckedChange={() => toggleMethod('ai_gemini_research')}
+                        data-testid="method-gemini-research"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="ai_gemini_research" className="text-base font-medium cursor-pointer flex items-center gap-2">
+                          <Globe className="w-4 h-4" />
+                          AI + Web Research - Gemini 2.5 Pro
+                          <Badge variant="secondary" className="ml-2 bg-teal-100">New</Badge>
+                        </Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Combines Gemini AI with live website scraping
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
