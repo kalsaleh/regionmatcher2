@@ -13,6 +13,7 @@ import pandas as pd
 import io
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 import asyncio
+from web_research_service import WebResearchService
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
