@@ -41,7 +41,7 @@ class Account(BaseModel):
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
-    url: str
+    url: Optional[str] = None
     domain: Optional[str] = None
     headquarters: Optional[str] = None
     employees: Optional[str] = None
