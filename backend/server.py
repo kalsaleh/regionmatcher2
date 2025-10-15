@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional
+from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone
 import pandas as pd
@@ -36,16 +36,39 @@ class Account(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
     url: str
+    domain: Optional[str] = None
+    headquarters: Optional[str] = None
+    employees: Optional[str] = None
     region: Optional[str] = None
+    short_justification: Optional[str] = None
     justification: Optional[str] = None
     method_used: Optional[str] = None
     confidence: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class FileUploadResponse(BaseModel):
+    accounts: List[dict]
+    count: int
+    columns: List[str]
+    preview: List[dict]
+
+class FieldMapping(BaseModel):
+    name: Optional[str] = None
+    url: Optional[str] = None
+    domain: Optional[str] = None
+    headquarters: Optional[str] = None
+    employees: Optional[str] = None
+
 class AnalysisRequest(BaseModel):
     accounts: List[dict]
-    methods: List[str]  # ["domain", "ai_claude", "ai_gemini"]
-    analysis_depth: str  # "light", "medium", "deep"
+    methods: List[str]
+    analysis_depth: str
+    field_mapping: Optional[FieldMapping] = None
+
+class AnalysisProgress(BaseModel):
+    processed: int
+    total: int
+    percentage: float
 
 class AnalysisResponse(BaseModel):
     results: List[Account]
@@ -65,41 +88,62 @@ def analyze_domain(url: str) -> tuple:
     
     for tld in emea_tlds:
         if tld in url_lower:
-            return "EMEA", f"Domain analysis: URL contains '{tld}' which is commonly associated with EMEA region", "High"
+            short = f"Domain {tld} indicates EMEA region"
+            detailed = f"Domain analysis: URL contains '{tld}' which is commonly associated with EMEA region"
+            return "EMEA", short, detailed, "High"
     
     for tld in apac_tlds:
         if tld in url_lower:
-            return "APAC", f"Domain analysis: URL contains '{tld}' which is commonly associated with APAC region", "High"
+            short = f"Domain {tld} indicates APAC region"
+            detailed = f"Domain analysis: URL contains '{tld}' which is commonly associated with APAC region"
+            return "APAC", short, detailed, "High"
     
     for tld in amer_tlds:
         if tld in url_lower:
-            return "AMER", f"Domain analysis: URL contains '{tld}' which is commonly associated with AMER region", "High"
+            short = f"Domain {tld} indicates AMER region"
+            detailed = f"Domain analysis: URL contains '{tld}' which is commonly associated with AMER region"
+            return "AMER", short, detailed, "High"
     
     # Default to AMER for .com and unknown
     if '.com' in url_lower:
-        return "AMER", "Domain analysis: .com domain, typically indicates AMER region (requires deeper analysis for confirmation)", "Medium"
+        return "AMER", "Generic .com domain, likely AMER", "Domain analysis: .com domain, typically indicates AMER region (requires deeper analysis for confirmation)", "Medium"
     
-    return "Unknown", "Domain analysis: Unable to determine region from domain extension", "Low"
+    return "Unknown", "Unable to determine from domain", "Domain analysis: Unable to determine region from domain extension", "Low"
 
 
-async def analyze_with_ai(account_name: str, account_url: str, model_provider: str, model_name: str, depth: str) -> tuple:
+async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str) -> tuple:
     """AI-powered region analysis using LLM"""
     
+    # Build context from available fields
+    context_parts = []
+    if account_data.get('name'):
+        context_parts.append(f"Company Name: {account_data['name']}")
+    if account_data.get('url'):
+        context_parts.append(f"Company URL: {account_data['url']}")
+    if account_data.get('domain'):
+        context_parts.append(f"Domain: {account_data['domain']}")
+    if account_data.get('headquarters'):
+        context_parts.append(f"Headquarters: {account_data['headquarters']}")
+    if account_data.get('employees'):
+        context_parts.append(f"Number of Employees: {account_data['employees']}")
+    
+    context = "\n".join(context_parts)
+    
     depth_prompts = {
-        "light": "Based on the company name and URL, quickly determine if this company is based in EMEA, AMER, or APAC.",
-        "medium": "Analyze the company name and URL. Consider common indicators like domain extension, company name patterns, and known headquarters locations to determine if this company is based in EMEA, AMER, or APAC.",
-        "deep": "Perform a comprehensive analysis of this company. Consider: 1) Domain extension and URL patterns, 2) Company name and any geographical indicators, 3) Known information about headquarters, 4) Industry patterns and regional presence, 5) Any other relevant factors. Determine if this company is based in EMEA (Europe, Middle East, Africa), AMER (Americas), or APAC (Asia-Pacific)."
+        "light": "Based on the provided information, quickly determine if this company is based in EMEA, AMER, or APAC.",
+        "medium": "Analyze the provided company information. Consider common indicators like domain extension, company name patterns, headquarters location, and known company information to determine if this company is based in EMEA, AMER, or APAC.",
+        "deep": "Perform a comprehensive analysis of this company. Consider: 1) Domain extension and URL patterns, 2) Company name and any geographical indicators, 3) Headquarters location if provided, 4) Employee count patterns by region, 5) Industry patterns and regional presence, 6) Any other relevant factors. Determine if this company is based in EMEA (Europe, Middle East, Africa), AMER (Americas), or APAC (Asia-Pacific)."
     }
     
     prompt = f"""{depth_prompts[depth]}
 
-Company Name: {account_name}
-Company URL: {account_url}
+{context}
 
 Provide your response in the following format:
 REGION: [EMEA/AMER/APAC]
 CONFIDENCE: [High/Medium/Low]
-JUSTIFICATION: [Detailed explanation of your reasoning]
+SHORT_JUSTIFICATION: [1-2 sentence summary]
+DETAILED_JUSTIFICATION: [Comprehensive explanation with specific details]
 """
     
     try:
@@ -117,28 +161,33 @@ JUSTIFICATION: [Detailed explanation of your reasoning]
         # Parse response
         region = "Unknown"
         confidence = "Medium"
-        justification = response
+        short_justification = "Analysis completed"
+        detailed_justification = response
         
         lines = response.split('\n')
-        for line in lines:
+        for i, line in enumerate(lines):
             if 'REGION:' in line:
                 region = line.split('REGION:')[1].strip().upper()
-                # Ensure it's one of our valid regions
                 if region not in ['EMEA', 'AMER', 'APAC']:
-                    region = 'AMER'  # Default
+                    region = 'AMER'
             elif 'CONFIDENCE:' in line:
                 confidence = line.split('CONFIDENCE:')[1].strip()
-            elif 'JUSTIFICATION:' in line:
-                justification = line.split('JUSTIFICATION:')[1].strip()
+            elif 'SHORT_JUSTIFICATION:' in line:
+                short_justification = line.split('SHORT_JUSTIFICATION:')[1].strip()
+            elif 'DETAILED_JUSTIFICATION:' in line:
+                # Get everything after this line
+                detailed_justification = '\n'.join(lines[i+1:]).strip()
+                if not detailed_justification:
+                    detailed_justification = line.split('DETAILED_JUSTIFICATION:')[1].strip()
         
-        return region, justification, confidence
+        return region, short_justification, detailed_justification, confidence
         
     except Exception as e:
         logging.error(f"AI analysis error: {str(e)}")
-        return "Unknown", f"AI analysis failed: {str(e)}", "Low"
+        return "Unknown", "Analysis failed", f"AI analysis failed: {str(e)}", "Low"
 
 
-@api_router.post("/upload")
+@api_router.post("/upload", response_model=FileUploadResponse)
 async def upload_file(file: UploadFile = File(...)):
     """Handle CSV/Excel file upload and parse accounts"""
     try:
@@ -151,84 +200,100 @@ async def upload_file(file: UploadFile = File(...)):
         else:
             raise HTTPException(status_code=400, detail="File must be CSV or Excel format")
         
-        # Expect columns: name, url (flexible naming)
-        if len(df.columns) < 2:
-            raise HTTPException(status_code=400, detail="File must have at least 2 columns (name and url)")
+        if len(df.columns) < 1:
+            raise HTTPException(status_code=400, detail="File must have at least one column")
         
-        # Normalize column names
-        df.columns = df.columns.str.lower().str.strip()
+        # Get column names
+        columns = df.columns.tolist()
         
-        # Try to find name and url columns
-        name_col = None
-        url_col = None
+        # Create preview (first 5 rows)
+        preview = df.head(5).to_dict('records')
         
-        for col in df.columns:
-            if 'name' in col or 'company' in col or 'account' in col:
-                name_col = col
-            if 'url' in col or 'website' in col or 'link' in col or 'domain' in col:
-                url_col = col
+        # Convert all data to accounts format
+        accounts = df.to_dict('records')
         
-        if not name_col or not url_col:
-            # Just use first two columns
-            name_col = df.columns[0]
-            url_col = df.columns[1]
-        
-        accounts = []
-        for _, row in df.iterrows():
-            if pd.notna(row[name_col]) and pd.notna(row[url_col]):
-                accounts.append({
-                    "name": str(row[name_col]),
-                    "url": str(row[url_col])
-                })
-        
-        return {"accounts": accounts, "count": len(accounts)}
+        return FileUploadResponse(
+            accounts=accounts,
+            count=len(accounts),
+            columns=columns,
+            preview=preview
+        )
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error processing file: {str(e)}")
 
 
-@api_router.post("/analyze", response_model=AnalysisResponse)
-async def analyze_accounts(request: AnalysisRequest):
-    """Analyze accounts using selected methods"""
-    results = []
-    
-    for account_data in request.accounts:
+async def process_single_account(account_data: dict, request: AnalysisRequest, semaphore: asyncio.Semaphore) -> Account:
+    """Process a single account with rate limiting"""
+    async with semaphore:
+        # Map fields based on user selection
+        mapped_data = {}
+        if request.field_mapping:
+            fm = request.field_mapping
+            if fm.name:
+                mapped_data['name'] = account_data.get(fm.name, '')
+            if fm.url:
+                mapped_data['url'] = account_data.get(fm.url, '')
+            if fm.domain:
+                mapped_data['domain'] = account_data.get(fm.domain)
+            if fm.headquarters:
+                mapped_data['headquarters'] = account_data.get(fm.headquarters)
+            if fm.employees:
+                mapped_data['employees'] = account_data.get(fm.employees)
+        else:
+            # Fallback to old logic
+            mapped_data = account_data
+        
+        # Ensure we have at least name and url
+        if 'name' not in mapped_data or 'url' not in mapped_data:
+            # Try to find them
+            for key, value in account_data.items():
+                key_lower = str(key).lower()
+                if 'name' in key_lower or 'company' in key_lower or 'account' in key_lower:
+                    mapped_data['name'] = value
+                if 'url' in key_lower or 'website' in key_lower or 'link' in key_lower or 'domain' in key_lower:
+                    mapped_data['url'] = value
+        
         account = Account(
-            name=account_data['name'],
-            url=account_data['url']
+            name=str(mapped_data.get('name', 'Unknown')),
+            url=str(mapped_data.get('url', '')),
+            domain=str(mapped_data.get('domain', '')) if mapped_data.get('domain') else None,
+            headquarters=str(mapped_data.get('headquarters', '')) if mapped_data.get('headquarters') else None,
+            employees=str(mapped_data.get('employees', '')) if mapped_data.get('employees') else None
         )
         
-        # Apply selected methods in priority order
+        # Apply selected methods
         if "ai_claude" in request.methods:
-            region, justification, confidence = await analyze_with_ai(
-                account.name,
-                account.url,
+            region, short_just, detailed_just, confidence = await analyze_with_ai(
+                mapped_data,
                 "anthropic",
                 "claude-4-sonnet-20250514",
                 request.analysis_depth
             )
             account.region = region
-            account.justification = justification
+            account.short_justification = short_just
+            account.justification = detailed_just
             account.confidence = confidence
             account.method_used = "AI Analysis (Claude Sonnet 4)"
             
         elif "ai_gemini" in request.methods:
-            region, justification, confidence = await analyze_with_ai(
-                account.name,
-                account.url,
+            region, short_just, detailed_just, confidence = await analyze_with_ai(
+                mapped_data,
                 "gemini",
                 "gemini-2.5-pro",
                 request.analysis_depth
             )
             account.region = region
-            account.justification = justification
+            account.short_justification = short_just
+            account.justification = detailed_just
             account.confidence = confidence
             account.method_used = "AI Analysis (Gemini 2.5 Pro)"
             
         elif "domain" in request.methods:
-            region, justification, confidence = analyze_domain(account.url)
+            region, short_just, detailed_just, confidence = analyze_domain(account.url)
             account.region = region
-            account.justification = justification
+            account.short_justification = short_just
+            account.justification = detailed_just
             account.confidence = confidence
             account.method_used = "Domain Analysis"
         
@@ -237,11 +302,36 @@ async def analyze_accounts(request: AnalysisRequest):
         doc['created_at'] = doc['created_at'].isoformat()
         await db.accounts.insert_one(doc)
         
-        results.append(account)
+        return account
+
+
+@api_router.post("/analyze", response_model=AnalysisResponse)
+async def analyze_accounts(request: AnalysisRequest):
+    """Analyze accounts using selected methods with parallel processing"""
+    
+    # Limit concurrent AI requests to avoid rate limits
+    max_concurrent = 5
+    semaphore = asyncio.Semaphore(max_concurrent)
+    
+    # Process accounts in parallel
+    tasks = [
+        process_single_account(account_data, request, semaphore)
+        for account_data in request.accounts
+    ]
+    
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    
+    # Filter out any exceptions and log them
+    successful_results = []
+    for result in results:
+        if isinstance(result, Exception):
+            logging.error(f"Error processing account: {str(result)}")
+        else:
+            successful_results.append(result)
     
     return AnalysisResponse(
-        results=results,
-        total_processed=len(results)
+        results=successful_results,
+        total_processed=len(successful_results)
     )
 
 
