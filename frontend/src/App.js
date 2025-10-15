@@ -112,12 +112,12 @@ function App() {
   };
 
   const handleManualAdd = () => {
-    if (!manualName || !manualUrl) {
-      toast.error('Please enter both name and URL');
+    if (!manualName) {
+      toast.error('Please enter at least the company name');
       return;
     }
     
-    setAccounts([...accounts, { name: manualName, url: manualUrl }]);
+    setAccounts([...accounts, { name: manualName, url: manualUrl || null }]);
     setManualName('');
     setManualUrl('');
     toast.success('Account added!');
