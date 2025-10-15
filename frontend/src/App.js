@@ -1,52 +1,479 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect } from 'react';
+import '@/App.css';
+import axios from 'axios';
+import { Upload, Download, Trash2, Settings, Globe, Brain, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+function App() {
+  const [accounts, setAccounts] = useState([]);
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [file, setFile] = useState(null);
+  
+  // Settings
+  const [selectedMethods, setSelectedMethods] = useState(['ai_claude']);
+  const [analysisDepth, setAnalysisDepth] = useState('medium');
+  
+  // Manual entry
+  const [manualName, setManualName] = useState('');
+  const [manualUrl, setManualUrl] = useState('');
+
+  useEffect(() => {
+    loadResults();
+  }, []);
+
+  const loadResults = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.get(`${API}/results`);
+      setResults(response.data);
+    } catch (error) {
+      console.error('Error loading results:', error);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  const handleFileUpload = async (e) => {
+    const uploadedFile = e.target.files[0];
+    if (!uploadedFile) return;
+    
+    setFile(uploadedFile);
+    setLoading(true);
+    
+    const formData = new FormData();
+    formData.append('file', uploadedFile);
+    
+    try {
+      const response = await axios.post(`${API}/upload`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      setAccounts(response.data.accounts);
+      toast.success(`Loaded ${response.data.count} accounts successfully!`);
+    } catch (error) {
+      toast.error('Error uploading file: ' + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleManualAdd = () => {
+    if (!manualName || !manualUrl) {
+      toast.error('Please enter both name and URL');
+      return;
+    }
+    
+    setAccounts([...accounts, { name: manualName, url: manualUrl }]);
+    setManualName('');
+    setManualUrl('');
+    toast.success('Account added!');
+  };
+
+  const handleAnalyze = async () => {
+    if (accounts.length === 0) {
+      toast.error('Please upload accounts first');
+      return;
+    }
+    
+    if (selectedMethods.length === 0) {
+      toast.error('Please select at least one analysis method');
+      return;
+    }
+    
+    setAnalyzing(true);
+    
+    try {
+      const response = await axios.post(`${API}/analyze`, {
+        accounts: accounts,
+        methods: selectedMethods,
+        analysis_depth: analysisDepth
+      });
+      
+      setResults(response.data.results);
+      toast.success(`Successfully analyzed ${response.data.total_processed} accounts!`);
+    } catch (error) {
+      toast.error('Error analyzing accounts: ' + error.message);
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const handleExport = () => {
+    if (results.length === 0) {
+      toast.error('No results to export');
+      return;
+    }
+    
+    const csv = [
+      ['Name', 'URL', 'Region', 'Confidence', 'Method', 'Justification'].join(','),
+      ...results.map(r => [
+        r.name,
+        r.url,
+        r.region,
+        r.confidence,
+        r.method_used,
+        `"${r.justification}"`
+      ].join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `region-analysis-${Date.now()}.csv`;
+    a.click();
+    toast.success('Results exported!');
+  };
+
+  const handleClearResults = async () => {
+    try {
+      await axios.delete(`${API}/results`);
+      setResults([]);
+      toast.success('Results cleared!');
+    } catch (error) {
+      toast.error('Error clearing results');
+    }
+  };
+
+  const toggleMethod = (method) => {
+    setSelectedMethods(prev => 
+      prev.includes(method) 
+        ? prev.filter(m => m !== method)
+        : [...prev, method]
+    );
+  };
+
+  const getRegionBadgeColor = (region) => {
+    switch(region) {
+      case 'EMEA': return 'bg-gradient-to-r from-blue-500 to-cyan-500';
+      case 'AMER': return 'bg-gradient-to-r from-green-500 to-emerald-500';
+      case 'APAC': return 'bg-gradient-to-r from-orange-500 to-amber-500';
+      default: return 'bg-gray-500';
+    }
+  };
+
+  const getConfidenceBadgeColor = (confidence) => {
+    switch(confidence) {
+      case 'High': return 'bg-green-100 text-green-800 border-green-200';
+      case 'Medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'Low': return 'bg-red-100 text-red-800 border-red-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                <Globe className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Region Classifier</h1>
+                <p className="text-sm text-gray-600">AI-Powered Account Analysis</p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={handleExport}
+                disabled={results.length === 0}
+                data-testid="export-button"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={handleClearResults}
+                disabled={results.length === 0}
+                data-testid="clear-button"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Clear
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <Tabs defaultValue="upload" className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-2 h-12">
+            <TabsTrigger value="upload" className="text-base" data-testid="upload-tab">
+              <Upload className="w-4 h-4 mr-2" />
+              Upload & Analyze
+            </TabsTrigger>
+            <TabsTrigger value="results" className="text-base" data-testid="results-tab">
+              <Sparkles className="w-4 h-4 mr-2" />
+              Results ({results.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="upload" className="space-y-6">
+            {/* Settings Card */}
+            <Card className="border-2 border-indigo-100 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-indigo-50 to-purple-50 border-b">
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="w-5 h-5" />
+                  Analysis Settings
+                </CardTitle>
+                <CardDescription>
+                  Configure your analysis methods and depth
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-6 space-y-6">
+                <div className="space-y-3">
+                  <Label className="text-base font-semibold">Detection Methods</Label>
+                  <div className="grid gap-4">
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition-colors">
+                      <Checkbox 
+                        id="domain"
+                        checked={selectedMethods.includes('domain')}
+                        onCheckedChange={() => toggleMethod('domain')}
+                        data-testid="method-domain"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="domain" className="text-base font-medium cursor-pointer">
+                          Domain-Based Logic
+                        </Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Fast analysis using domain extensions (.uk, .jp, .com, etc.)
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-indigo-200 bg-indigo-50/50 hover:border-indigo-300 transition-colors">
+                      <Checkbox 
+                        id="ai_claude"
+                        checked={selectedMethods.includes('ai_claude')}
+                        onCheckedChange={() => toggleMethod('ai_claude')}
+                        data-testid="method-claude"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="ai_claude" className="text-base font-medium cursor-pointer flex items-center gap-2">
+                          <Brain className="w-4 h-4" />
+                          AI Analysis - Claude Sonnet 4
+                          <Badge variant="secondary" className="ml-2">Recommended</Badge>
+                        </Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Advanced AI-powered analysis with detailed reasoning
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-purple-200 bg-purple-50/50 hover:border-purple-300 transition-colors">
+                      <Checkbox 
+                        id="ai_gemini"
+                        checked={selectedMethods.includes('ai_gemini')}
+                        onCheckedChange={() => toggleMethod('ai_gemini')}
+                        data-testid="method-gemini"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="ai_gemini" className="text-base font-medium cursor-pointer flex items-center gap-2">
+                          <Sparkles className="w-4 h-4" />
+                          AI Analysis - Gemini 2.5 Pro
+                        </Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Google's latest AI model for comprehensive analysis
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <Label htmlFor="depth" className="text-base font-semibold">Analysis Depth</Label>
+                  <Select value={analysisDepth} onValueChange={setAnalysisDepth}>
+                    <SelectTrigger id="depth" className="h-12" data-testid="depth-selector">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="light">Light - Quick Analysis</SelectItem>
+                      <SelectItem value="medium">Medium - Balanced (Recommended)</SelectItem>
+                      <SelectItem value="deep">Deep - Comprehensive Analysis</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Upload Card */}
+            <Card className="border-2 border-blue-100 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-cyan-50 border-b">
+                <CardTitle>Upload Accounts</CardTitle>
+                <CardDescription>
+                  Upload a CSV or Excel file with account names and URLs
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-6 space-y-6">
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-indigo-400 transition-colors">
+                  <Input
+                    type="file"
+                    accept=".csv,.xlsx,.xls"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    id="file-upload"
+                    disabled={loading}
+                    data-testid="file-input"
+                  />
+                  <Label htmlFor="file-upload" className="cursor-pointer">
+                    <div className="flex flex-col items-center gap-3">
+                      <Upload className="w-12 h-12 text-indigo-600" />
+                      <div>
+                        <p className="text-lg font-semibold text-gray-900">
+                          {file ? file.name : 'Click to upload or drag and drop'}
+                        </p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          CSV or Excel files (max 10MB)
+                        </p>
+                      </div>
+                    </div>
+                  </Label>
+                </div>
+
+                {/* Manual Entry */}
+                <div className="pt-4 border-t">
+                  <p className="text-sm font-semibold text-gray-700 mb-3">Or add manually:</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <Input 
+                      placeholder="Company Name"
+                      value={manualName}
+                      onChange={(e) => setManualName(e.target.value)}
+                      data-testid="manual-name-input"
+                    />
+                    <Input 
+                      placeholder="Company URL"
+                      value={manualUrl}
+                      onChange={(e) => setManualUrl(e.target.value)}
+                      data-testid="manual-url-input"
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleManualAdd} 
+                    className="mt-3 w-full"
+                    variant="outline"
+                    data-testid="add-manual-button"
+                  >
+                    Add Account
+                  </Button>
+                </div>
+
+                {/* Accounts Preview */}
+                {accounts.length > 0 && (
+                  <div className="pt-4 border-t">
+                    <p className="text-sm font-semibold text-gray-700 mb-3">
+                      {accounts.length} accounts loaded
+                    </p>
+                    <div className="max-h-40 overflow-y-auto space-y-2">
+                      {accounts.slice(0, 5).map((acc, idx) => (
+                        <div key={idx} className="text-sm p-2 bg-gray-50 rounded border">
+                          <span className="font-medium">{acc.name}</span>
+                          <span className="text-gray-600 ml-2">- {acc.url}</span>
+                        </div>
+                      ))}
+                      {accounts.length > 5 && (
+                        <p className="text-xs text-gray-600 text-center">...and {accounts.length - 5} more</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <Button 
+                  onClick={handleAnalyze}
+                  disabled={accounts.length === 0 || analyzing}
+                  className="w-full h-12 text-base bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                  data-testid="analyze-button"
+                >
+                  {analyzing ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                      Analyzing...
+                    </>
+                  ) : (
+                    <>
+                      <Brain className="w-5 h-5 mr-2" />
+                      Analyze Accounts
+                    </>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="results">
+            <Card className="border-2 border-emerald-100 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b">
+                <CardTitle>Analysis Results</CardTitle>
+                <CardDescription>
+                  {results.length} accounts analyzed
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-6">
+                {results.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Globe className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-600">No results yet. Upload and analyze accounts to see results.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="font-bold">Company</TableHead>
+                          <TableHead className="font-bold">URL</TableHead>
+                          <TableHead className="font-bold">Region</TableHead>
+                          <TableHead className="font-bold">Confidence</TableHead>
+                          <TableHead className="font-bold">Method</TableHead>
+                          <TableHead className="font-bold">Justification</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {results.map((result) => (
+                          <TableRow key={result.id} data-testid="result-row">
+                            <TableCell className="font-medium">{result.name}</TableCell>
+                            <TableCell className="text-sm text-gray-600">{result.url}</TableCell>
+                            <TableCell>
+                              <Badge className={`${getRegionBadgeColor(result.region)} text-white border-0`}>
+                                {result.region}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className={getConfidenceBadgeColor(result.confidence)}>
+                                {result.confidence}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-sm">{result.method_used}</TableCell>
+                            <TableCell className="text-sm text-gray-700 max-w-md">
+                              {result.justification}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
