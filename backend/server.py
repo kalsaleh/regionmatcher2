@@ -39,6 +39,9 @@ analysis_progress = {}
 # Key: (name, url, method, depth) -> Account
 analysis_cache = {}
 
+# Web research service instance
+web_research_service = WebResearchService()
+
 
 # Define Models
 class Account(BaseModel):
