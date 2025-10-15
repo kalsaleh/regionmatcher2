@@ -585,29 +585,57 @@ function App() {
                           <TableHead className="font-bold">Region</TableHead>
                           <TableHead className="font-bold">Confidence</TableHead>
                           <TableHead className="font-bold">Method</TableHead>
-                          <TableHead className="font-bold">Justification</TableHead>
+                          <TableHead className="font-bold">Summary</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {results.map((result) => (
-                          <TableRow key={result.id} data-testid="result-row">
-                            <TableCell className="font-medium">{result.name}</TableCell>
-                            <TableCell className="text-sm text-gray-600">{result.url}</TableCell>
-                            <TableCell>
-                              <Badge className={`${getRegionBadgeColor(result.region)} text-white border-0`}>
-                                {result.region}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="outline" className={getConfidenceBadgeColor(result.confidence)}>
-                                {result.confidence}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-sm">{result.method_used}</TableCell>
-                            <TableCell className="text-sm text-gray-700 max-w-md">
-                              {result.justification}
-                            </TableCell>
-                          </TableRow>
+                          <React.Fragment key={result.id}>
+                            <TableRow 
+                              className="cursor-pointer hover:bg-gray-50" 
+                              onClick={() => toggleRowExpansion(result.id)}
+                              data-testid="result-row"
+                            >
+                              <TableCell className="font-medium">{result.name}</TableCell>
+                              <TableCell className="text-sm text-gray-600 max-w-xs truncate">{result.url}</TableCell>
+                              <TableCell>
+                                <Badge className={`${getRegionBadgeColor(result.region)} text-white border-0`}>
+                                  {result.region}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className={getConfidenceBadgeColor(result.confidence)}>
+                                  {result.confidence}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-sm">{result.method_used}</TableCell>
+                              <TableCell className="text-sm text-gray-700">
+                                <div className="flex items-start gap-2">
+                                  <span className="flex-1">{result.short_justification || result.justification?.substring(0, 100) + '...'}</span>
+                                  {result.justification && (
+                                    <button 
+                                      className="text-indigo-600 hover:text-indigo-800 text-xs font-medium whitespace-nowrap"
+                                      data-testid="expand-button"
+                                    >
+                                      {expandedRows.has(result.id) ? '▲ Less' : '▼ More'}
+                                    </button>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                            {expandedRows.has(result.id) && result.justification && (
+                              <TableRow>
+                                <TableCell colSpan={6} className="bg-indigo-50/50 border-l-4 border-indigo-500">
+                                  <div className="p-4">
+                                    <h4 className="text-sm font-bold text-indigo-900 mb-2">Detailed Justification:</h4>
+                                    <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+                                      {result.justification}
+                                    </p>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            )}
+                          </React.Fragment>
                         ))}
                       </TableBody>
                     </Table>
