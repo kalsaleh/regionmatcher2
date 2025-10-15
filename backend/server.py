@@ -266,7 +266,19 @@ async def upload_file(file: UploadFile = File(...)):
 
 
 async def process_single_account(account_data: dict, request: AnalysisRequest, semaphore: asyncio.Semaphore) -> Account:
-    """Process a single account with rate limiting"""
+    """Process a single account with rate limiting and caching"""
+    
+    # Create cache key
+    name = str(account_data.get('name', 'Unknown'))
+    url = str(account_data.get('url', '')) if account_data.get('url') else None
+    method_key = '_'.join(sorted(request.methods))
+    cache_key = (name.lower(), url.lower() if url else '', method_key, request.analysis_depth)
+    
+    # Check cache first
+    if cache_key in analysis_cache:
+        logging.info(f"Cache hit for {name}")
+        return analysis_cache[cache_key]
+    
     async with semaphore:
         # Map fields based on user selection
         mapped_data = {}
