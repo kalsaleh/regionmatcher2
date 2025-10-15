@@ -358,8 +358,20 @@ function App() {
                 data-testid="clear-button"
               >
                 <Trash2 className="w-4 h-4 mr-2" />
-                Clear
+                Clear Results
               </Button>
+              {cacheStats && cacheStats.cached_entries > 0 && (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={handleClearCache}
+                  data-testid="clear-cache-button"
+                  title={`${cacheStats.cached_entries} companies cached`}
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Clear Cache ({cacheStats.cached_entries})
+                </Button>
+              )}
             </div>
           </div>
         </div>
