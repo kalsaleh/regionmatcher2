@@ -276,9 +276,27 @@ async def upload_file(file: UploadFile = File(...)):
 async def process_single_account(account_data: dict, request: AnalysisRequest, semaphore: asyncio.Semaphore) -> Account:
     """Process a single account with rate limiting and caching"""
     
-    # Create cache key
-    name = str(account_data.get('name', 'Unknown'))
-    url = str(account_data.get('url', '')) if account_data.get('url') else None
+    # Map fields FIRST before creating cache key
+    mapped_data = {}
+    if request.field_mapping:
+        fm = request.field_mapping
+        if fm.name:
+            mapped_data['name'] = account_data.get(fm.name, '')
+        if fm.url:
+            mapped_data['url'] = account_data.get(fm.url, '')
+        if fm.domain:
+            mapped_data['domain'] = account_data.get(fm.domain)
+        if fm.headquarters:
+            mapped_data['headquarters'] = account_data.get(fm.headquarters)
+        if fm.employees:
+            mapped_data['employees'] = account_data.get(fm.employees)
+    else:
+        # Fallback to old logic
+        mapped_data = account_data
+    
+    # Create cache key using mapped data
+    name = str(mapped_data.get('name', 'Unknown'))
+    url = str(mapped_data.get('url', '')) if mapped_data.get('url') else None
     method_key = '_'.join(sorted(request.methods))
     cache_key = (name.lower(), url.lower() if url else '', method_key, request.analysis_depth)
     
@@ -288,23 +306,6 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
         return analysis_cache[cache_key]
     
     async with semaphore:
-        # Map fields based on user selection
-        mapped_data = {}
-        if request.field_mapping:
-            fm = request.field_mapping
-            if fm.name:
-                mapped_data['name'] = account_data.get(fm.name, '')
-            if fm.url:
-                mapped_data['url'] = account_data.get(fm.url, '')
-            if fm.domain:
-                mapped_data['domain'] = account_data.get(fm.domain)
-            if fm.headquarters:
-                mapped_data['headquarters'] = account_data.get(fm.headquarters)
-            if fm.employees:
-                mapped_data['employees'] = account_data.get(fm.employees)
-        else:
-            # Fallback to old logic
-            mapped_data = account_data
         
         # Ensure we have at least name
         if 'name' not in mapped_data:
