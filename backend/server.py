@@ -469,35 +469,70 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
             job_id=job_id
         )
     
-    # Regular processing with batching for memory efficiency
-    # Increased concurrency for faster processing
-    max_concurrent = 12  # Increased from 5
+    # Regular processing with progress tracking
+    max_concurrent = 12
     semaphore = asyncio.Semaphore(max_concurrent)
-    batch_size = 25  # Increased from 20
+    batch_size = 15
     
     all_results = []
+    processed = 0
     
-    # Process in batches to avoid memory issues
-    for i in range(0, total_accounts, batch_size):
-        batch = request.accounts[i:i + batch_size]
+    # Initialize progress tracking
+    analysis_progress[job_id] = {
+        "status": "processing",
+        "processed": 0,
+        "total": total_accounts,
+        "percentage": 0.0,
+        "message": "Starting analysis..."
+    }
+    
+    try:
+        # Process in batches with progress updates
+        for i in range(0, total_accounts, batch_size):
+            batch = request.accounts[i:i + batch_size]
+            
+            analysis_progress[job_id]["message"] = f"Processing batch {i//batch_size + 1}..."
+            
+            tasks = [
+                process_single_account(account_data, request, semaphore)
+                for account_data in batch
+            ]
+            
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            
+            # Filter out exceptions and collect results
+            for result in results:
+                if isinstance(result, Exception):
+                    logging.error(f"Error processing account: {str(result)}")
+                else:
+                    all_results.append(result)
+                    processed += 1
+            
+            # Update progress
+            percentage = (processed / total_accounts) * 100
+            analysis_progress[job_id].update({
+                "processed": processed,
+                "percentage": round(percentage, 2),
+                "message": f"Processed {processed} of {total_accounts} accounts..."
+            })
         
-        tasks = [
-            process_single_account(account_data, request, semaphore)
-            for account_data in batch
-        ]
+        # Mark as completed
+        analysis_progress[job_id].update({
+            "status": "completed",
+            "message": f"Successfully analyzed {processed} accounts!"
+        })
         
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-        
-        # Filter out exceptions and collect results
-        for result in results:
-            if isinstance(result, Exception):
-                logging.error(f"Error processing account: {str(result)}")
-            else:
-                all_results.append(result)
+    except Exception as e:
+        logging.error(f"Analysis error: {str(e)}")
+        analysis_progress[job_id].update({
+            "status": "failed",
+            "message": f"Analysis failed: {str(e)}"
+        })
     
     return AnalysisResponse(
         results=all_results,
-        total_processed=len(all_results)
+        total_processed=len(all_results),
+        job_id=job_id
     )
 
 
