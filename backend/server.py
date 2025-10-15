@@ -305,10 +305,16 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
         logging.info(f"Cache hit for {name}")
         return analysis_cache[cache_key]
     
+    # Ensure we have at least name
+    if 'name' not in mapped_data:
+        # Try to find it
+        for key, value in account_data.items():
+            key_lower = str(key).lower()
+            if 'name' in key_lower or 'company' in key_lower or 'account' in key_lower:
+                mapped_data['name'] = value
+                break
+    
     async with semaphore:
-        
-        # Ensure we have at least name
-        if 'name' not in mapped_data:
             # Try to find it
             for key, value in account_data.items():
                 key_lower = str(key).lower()
