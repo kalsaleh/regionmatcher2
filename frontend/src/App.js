@@ -251,26 +251,38 @@ function App() {
       return;
     }
     
+    // Helper function to properly escape CSV fields
+    const escapeCsvField = (field) => {
+      if (field === null || field === undefined) return '';
+      const stringField = String(field);
+      // If field contains comma, newline, or quote, wrap in quotes and escape internal quotes
+      if (stringField.includes(',') || stringField.includes('\n') || stringField.includes('"')) {
+        return `"${stringField.replace(/"/g, '""')}"`;
+      }
+      return stringField;
+    };
+    
     const csv = [
       ['Name', 'URL', 'Region', 'Confidence', 'Method', 'Short Summary', 'Detailed Justification'].join(','),
       ...results.map(r => [
-        r.name,
-        r.url,
-        r.region,
-        r.confidence,
-        r.method_used,
-        `"${r.short_justification || ''}"`,
-        `"${r.justification || ''}"`
+        escapeCsvField(r.name),
+        escapeCsvField(r.url),
+        escapeCsvField(r.region),
+        escapeCsvField(r.confidence),
+        escapeCsvField(r.method_used),
+        escapeCsvField(r.short_justification),
+        escapeCsvField(r.justification)
       ].join(','))
     ].join('\n');
     
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `region-analysis-${Date.now()}.csv`;
     a.click();
-    toast.success('Results exported!');
+    window.URL.revokeObjectURL(url);
+    toast.success('Results exported successfully!');
   };
   
   const toggleRowExpansion = (id) => {
