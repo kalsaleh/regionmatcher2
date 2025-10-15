@@ -162,14 +162,15 @@ function App() {
     }
     
     const csv = [
-      ['Name', 'URL', 'Region', 'Confidence', 'Method', 'Justification'].join(','),
+      ['Name', 'URL', 'Region', 'Confidence', 'Method', 'Short Summary', 'Detailed Justification'].join(','),
       ...results.map(r => [
         r.name,
         r.url,
         r.region,
         r.confidence,
         r.method_used,
-        `"${r.justification}"`
+        `"${r.short_justification || ''}"`,
+        `"${r.justification || ''}"`
       ].join(','))
     ].join('\n');
     
@@ -180,6 +181,18 @@ function App() {
     a.download = `region-analysis-${Date.now()}.csv`;
     a.click();
     toast.success('Results exported!');
+  };
+  
+  const toggleRowExpansion = (id) => {
+    setExpandedRows(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(id)) {
+        newSet.delete(id);
+      } else {
+        newSet.add(id);
+      }
+      return newSet;
+    });
   };
 
   const handleClearResults = async () => {
