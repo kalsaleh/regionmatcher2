@@ -137,7 +137,7 @@ def analyze_domain(url: Optional[str]) -> tuple:
     return "Unknown", "Unable to determine from domain", "Domain analysis: Unable to determine region from domain extension", "Low"
 
 
-async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str, use_smart_domain_check: bool = False) -> tuple:
+async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str, use_smart_domain_check: bool = False, use_web_research: bool = False) -> tuple:
     """AI-powered region analysis using LLM"""
     
     # Smart mode: Try domain analysis first for obvious cases
