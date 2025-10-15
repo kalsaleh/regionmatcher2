@@ -79,6 +79,15 @@ class AnalysisProgress(BaseModel):
 class AnalysisResponse(BaseModel):
     results: List[Account]
     total_processed: int
+    job_id: Optional[str] = None
+    
+class ProgressResponse(BaseModel):
+    job_id: str
+    status: str  # "processing", "completed", "failed"
+    processed: int
+    total: int
+    percentage: float
+    message: str
 
 
 def analyze_domain(url: str) -> tuple:
