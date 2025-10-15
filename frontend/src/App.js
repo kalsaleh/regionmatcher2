@@ -400,16 +400,31 @@ function App() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={handleExport}
-                disabled={results.length === 0}
-                data-testid="export-button"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </Button>
+              <div className="flex gap-1">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={handleExportCSV}
+                  disabled={results.length === 0}
+                  data-testid="export-csv-button"
+                  title="Export as CSV"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  CSV
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={handleExportExcel}
+                  disabled={results.length === 0}
+                  data-testid="export-excel-button"
+                  title="Export as Excel (recommended)"
+                  className="bg-green-50 hover:bg-green-100 border-green-200"
+                >
+                  <FileSpreadsheet className="w-4 h-4 mr-2" />
+                  Excel
+                </Button>
+              </div>
               <Button 
                 variant="outline" 
                 size="sm"
