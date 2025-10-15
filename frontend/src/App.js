@@ -74,7 +74,32 @@ function App() {
       });
       
       setAccounts(response.data.accounts);
-      toast.success(`Loaded ${response.data.count} accounts successfully!`);
+      setColumns(response.data.columns);
+      
+      // Auto-detect field mapping
+      const detectedMapping = { name: null, url: null, domain: null, headquarters: null, employees: null };
+      response.data.columns.forEach(col => {
+        const colLower = col.toLowerCase();
+        if ((colLower.includes('name') || colLower.includes('company') || colLower.includes('account')) && !detectedMapping.name) {
+          detectedMapping.name = col;
+        }
+        if ((colLower.includes('url') || colLower.includes('website') || colLower.includes('link')) && !detectedMapping.url) {
+          detectedMapping.url = col;
+        }
+        if (colLower.includes('domain') && !detectedMapping.domain) {
+          detectedMapping.domain = col;
+        }
+        if ((colLower.includes('headquarter') || colLower.includes('hq') || colLower.includes('location')) && !detectedMapping.headquarters) {
+          detectedMapping.headquarters = col;
+        }
+        if ((colLower.includes('employee') || colLower.includes('staff') || colLower.includes('headcount')) && !detectedMapping.employees) {
+          detectedMapping.employees = col;
+        }
+      });
+      
+      setFieldMapping(detectedMapping);
+      setShowFieldMapping(true);
+      toast.success(`Loaded ${response.data.count} accounts successfully! Please verify field mapping.`);
     } catch (error) {
       toast.error('Error uploading file: ' + error.message);
     } finally {
