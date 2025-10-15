@@ -315,12 +315,6 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
                 break
     
     async with semaphore:
-            # Try to find it
-            for key, value in account_data.items():
-                key_lower = str(key).lower()
-                if 'name' in key_lower or 'company' in key_lower or 'account' in key_lower:
-                    mapped_data['name'] = value
-                    break
         
         # Try to find URL if not mapped
         if 'url' not in mapped_data:
