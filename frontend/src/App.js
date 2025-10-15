@@ -198,38 +198,31 @@ function App() {
     setAnalyzing(true);
     setAnalysisProgress(null);
     
-    const useBackground = accounts.length > 100;
+    const useBackground = accounts.length > 20; // Lowered threshold for progress tracking
     
     try {
-      if (useBackground) {
-        // Use background processing for large files
-        toast.info(`Processing ${accounts.length} accounts in background. This may take a few minutes...`);
-        
-        const response = await axios.post(`${API}/analyze?background=true`, {
-          accounts: accounts,
-          methods: selectedMethods,
-          analysis_depth: analysisDepth,
-          field_mapping: showFieldMapping ? fieldMapping : null
-        });
-        
-        if (response.data.job_id) {
-          setJobId(response.data.job_id);
-          setShowFieldMapping(false);
-          await pollProgress(response.data.job_id);
-        }
+      toast.info(`Analyzing ${accounts.length} accounts...`);
+      
+      const response = await axios.post(`${API}/analyze${useBackground ? '?background=true' : ''}`, {
+        accounts: accounts,
+        methods: selectedMethods,
+        analysis_depth: analysisDepth,
+        field_mapping: showFieldMapping ? fieldMapping : null
+      });
+      
+      if (response.data.job_id) {
+        // Has job_id - use progress tracking
+        setJobId(response.data.job_id);
+        setShowFieldMapping(false);
+        await pollProgress(response.data.job_id);
       } else {
-        // Regular processing for smaller files
-        const response = await axios.post(`${API}/analyze`, {
-          accounts: accounts,
-          methods: selectedMethods,
-          analysis_depth: analysisDepth,
-          field_mapping: showFieldMapping ? fieldMapping : null
-        });
-        
+        // No job_id - direct results (shouldn't happen now)
         setResults(response.data.results);
         setShowFieldMapping(false);
         setAnalyzing(false);
-        toast.success(`Successfully analyzed ${response.data.total_processed} accounts!`);
+        toast.success(`✅ Analysis Complete! Successfully analyzed ${response.data.total_processed} accounts.`, {
+          duration: 5000
+        });
       }
     } catch (error) {
       toast.error('Error analyzing accounts: ' + error.message);
