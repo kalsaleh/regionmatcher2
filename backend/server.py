@@ -105,12 +105,12 @@ def analyze_domain(url: Optional[str]) -> tuple:
     
     url_lower = url.lower()
     
-    # EMEA domains
-    emea_tlds = ['.eu', '.uk', '.de', '.fr', '.it', '.es', '.nl', '.be', '.ch', '.at', '.se', '.no', '.dk', '.fi', '.pl', '.cz', '.ie', '.pt', '.gr', '.hu', '.ro']
-    # APAC domains
-    apac_tlds = ['.jp', '.cn', '.au', '.sg', '.in', '.kr', '.nz', '.my', '.th', '.id', '.ph', '.vn', '.hk', '.tw']
-    # AMER domains
-    amer_tlds = ['.us', '.ca', '.mx', '.br', '.ar', '.cl', '.co']
+    # EMEA domains (clear European, Middle East, African TLDs)
+    emea_tlds = ['.eu', '.uk', '.de', '.fr', '.it', '.es', '.nl', '.be', '.ch', '.at', '.se', '.no', '.dk', '.fi', '.pl', '.cz', '.ie', '.pt', '.gr', '.hu', '.ro', '.ae', '.sa', '.za']
+    # APAC domains (clear Asia-Pacific TLDs)
+    apac_tlds = ['.jp', '.cn', '.au', '.sg', '.in', '.kr', '.nz', '.my', '.th', '.id', '.ph', '.vn', '.hk', '.tw', '.bd', '.pk', '.lk']
+    # AMER domains (clear Americas TLDs - excluding .co which is Colombia but widely used)
+    amer_tlds = ['.us', '.ca', '.mx', '.br', '.ar', '.cl']
     
     for tld in emea_tlds:
         if tld in url_lower:
