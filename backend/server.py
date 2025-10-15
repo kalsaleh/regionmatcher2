@@ -358,7 +358,32 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
         )
         
         # Apply selected methods
-        if "ai_claude" in request.methods:
+        if "ai_claude_research" in request.methods or "ai_gemini_research" in request.methods:
+            # Web research enhanced AI
+            use_web = True
+            if "ai_claude_research" in request.methods:
+                provider = "anthropic"
+                model = "claude-4-sonnet-20250514"
+                method_name = "AI Analysis with Web Research (Claude Sonnet 4)"
+            else:
+                provider = "gemini"
+                model = "gemini-2.5-pro"
+                method_name = "AI Analysis with Web Research (Gemini 2.5 Pro)"
+            
+            region, short_just, detailed_just, confidence = await analyze_with_ai(
+                mapped_data,
+                provider,
+                model,
+                request.analysis_depth,
+                use_web_research=use_web
+            )
+            account.region = region
+            account.short_justification = short_just
+            account.justification = detailed_just
+            account.confidence = confidence
+            account.method_used = method_name
+            
+        elif "ai_claude" in request.methods:
             region, short_just, detailed_just, confidence = await analyze_with_ai(
                 mapped_data,
                 "anthropic",
