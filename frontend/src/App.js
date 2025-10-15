@@ -177,8 +177,8 @@ function App() {
       return;
     }
     
-    if (showFieldMapping && (!fieldMapping.name || !fieldMapping.url)) {
-      toast.error('Please map at least Name and URL fields');
+    if (showFieldMapping && !fieldMapping.name) {
+      toast.error('Please map at least the Name field');
       return;
     }
     
