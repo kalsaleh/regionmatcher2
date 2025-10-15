@@ -363,6 +363,10 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
         doc['created_at'] = doc['created_at'].isoformat()
         await db.accounts.insert_one(doc)
         
+        # Cache the result
+        analysis_cache[cache_key] = account
+        logging.info(f"Cached result for {name}")
+        
         return account
 
 
