@@ -34,6 +34,10 @@ api_router = APIRouter(prefix="/api")
 # Store analysis progress
 analysis_progress = {}
 
+# Cache for analyzed companies (in-memory cache)
+# Key: (name, url, method, depth) -> Account
+analysis_cache = {}
+
 
 # Define Models
 class Account(BaseModel):
