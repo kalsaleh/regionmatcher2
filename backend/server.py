@@ -320,33 +320,138 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
         return account
 
 
-@api_router.post("/analyze", response_model=AnalysisResponse)
-async def analyze_accounts(request: AnalysisRequest):
-    """Analyze accounts using selected methods with parallel processing"""
+async def process_batch_with_progress(job_id: str, request: AnalysisRequest):
+    """Process accounts in batches with progress tracking"""
+    total = len(request.accounts)
+    processed = 0
+    batch_size = 10  # Process 10 at a time
     
-    # Limit concurrent AI requests to avoid rate limits
+    analysis_progress[job_id] = {
+        "status": "processing",
+        "processed": 0,
+        "total": total,
+        "percentage": 0.0,
+        "message": "Starting analysis..."
+    }
+    
+    try:
+        # Limit concurrent AI requests
+        max_concurrent = 5
+        semaphore = asyncio.Semaphore(max_concurrent)
+        
+        # Process in batches
+        for i in range(0, total, batch_size):
+            batch = request.accounts[i:i + batch_size]
+            
+            # Update progress
+            analysis_progress[job_id]["message"] = f"Processing batch {i//batch_size + 1} of {(total + batch_size - 1)//batch_size}..."
+            
+            # Process batch in parallel
+            tasks = [
+                process_single_account(account_data, request, semaphore)
+                for account_data in batch
+            ]
+            
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            
+            # Count successful results
+            for result in results:
+                if not isinstance(result, Exception):
+                    processed += 1
+            
+            # Update progress
+            percentage = (processed / total) * 100
+            analysis_progress[job_id].update({
+                "processed": processed,
+                "percentage": round(percentage, 2),
+                "message": f"Processed {processed} of {total} accounts..."
+            })
+        
+        # Mark as completed
+        analysis_progress[job_id].update({
+            "status": "completed",
+            "message": f"Successfully analyzed {processed} accounts!"
+        })
+        
+    except Exception as e:
+        logging.error(f"Batch processing error: {str(e)}")
+        analysis_progress[job_id].update({
+            "status": "failed",
+            "message": f"Analysis failed: {str(e)}"
+        })
+
+
+@api_router.post("/analyze", response_model=AnalysisResponse)
+async def analyze_accounts(request: AnalysisRequest, background: bool = False):
+    """Analyze accounts using selected methods with parallel processing
+    
+    Args:
+        request: Analysis request with accounts and settings
+        background: If True, process in background and return job_id for progress tracking
+    """
+    
+    total_accounts = len(request.accounts)
+    
+    # For large files (>50 accounts), recommend background processing
+    if total_accounts > 50 and not background:
+        logging.info(f"Large batch ({total_accounts} accounts) - processing in batches with progress")
+    
+    # If background processing requested
+    if background:
+        job_id = str(uuid.uuid4())
+        # Start background task
+        asyncio.create_task(process_batch_with_progress(job_id, request))
+        return AnalysisResponse(
+            results=[],
+            total_processed=0,
+            job_id=job_id
+        )
+    
+    # Regular processing with batching for memory efficiency
     max_concurrent = 5
     semaphore = asyncio.Semaphore(max_concurrent)
+    batch_size = 20
     
-    # Process accounts in parallel
-    tasks = [
-        process_single_account(account_data, request, semaphore)
-        for account_data in request.accounts
-    ]
+    all_results = []
     
-    results = await asyncio.gather(*tasks, return_exceptions=True)
-    
-    # Filter out any exceptions and log them
-    successful_results = []
-    for result in results:
-        if isinstance(result, Exception):
-            logging.error(f"Error processing account: {str(result)}")
-        else:
-            successful_results.append(result)
+    # Process in batches to avoid memory issues
+    for i in range(0, total_accounts, batch_size):
+        batch = request.accounts[i:i + batch_size]
+        
+        tasks = [
+            process_single_account(account_data, request, semaphore)
+            for account_data in batch
+        ]
+        
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        
+        # Filter out exceptions and collect results
+        for result in results:
+            if isinstance(result, Exception):
+                logging.error(f"Error processing account: {str(result)}")
+            else:
+                all_results.append(result)
     
     return AnalysisResponse(
-        results=successful_results,
-        total_processed=len(successful_results)
+        results=all_results,
+        total_processed=len(all_results)
+    )
+
+
+@api_router.get("/progress/{job_id}", response_model=ProgressResponse)
+async def get_progress(job_id: str):
+    """Get progress of a background analysis job"""
+    if job_id not in analysis_progress:
+        raise HTTPException(status_code=404, detail="Job not found")
+    
+    progress = analysis_progress[job_id]
+    return ProgressResponse(
+        job_id=job_id,
+        status=progress["status"],
+        processed=progress["processed"],
+        total=progress["total"],
+        percentage=progress["percentage"],
+        message=progress["message"]
     )
 
 
