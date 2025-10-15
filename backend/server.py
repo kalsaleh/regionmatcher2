@@ -557,7 +557,8 @@ async def get_progress(job_id: str):
 @api_router.get("/results", response_model=List[Account])
 async def get_results():
     """Get all analyzed accounts"""
-    accounts = await db.accounts.find({}, {"_id": 0}).to_list(1000)
+    # Remove limit to get all results
+    accounts = await db.accounts.find({}, {"_id": 0}).to_list(None)
     
     for account in accounts:
         if isinstance(account['created_at'], str):
