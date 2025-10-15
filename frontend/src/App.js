@@ -485,13 +485,13 @@ function App() {
                   <p className="text-sm font-semibold text-gray-700 mb-3">Or add manually:</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <Input 
-                      placeholder="Company Name"
+                      placeholder="Company Name *"
                       value={manualName}
                       onChange={(e) => setManualName(e.target.value)}
                       data-testid="manual-name-input"
                     />
                     <Input 
-                      placeholder="Company URL"
+                      placeholder="Company URL (Optional)"
                       value={manualUrl}
                       onChange={(e) => setManualUrl(e.target.value)}
                       data-testid="manual-url-input"
