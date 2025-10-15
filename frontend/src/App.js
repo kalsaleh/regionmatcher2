@@ -434,6 +434,91 @@ function App() {
                   </Button>
                 </div>
 
+                {/* Field Mapping */}
+                {showFieldMapping && columns.length > 0 && (
+                  <div className="pt-4 border-t">
+                    <div className="bg-indigo-50 border-2 border-indigo-200 rounded-lg p-4 mb-4">
+                      <h3 className="text-sm font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                        <Settings className="w-4 h-4" />
+                        Map Your Data Fields
+                      </h3>
+                      <p className="text-xs text-gray-700 mb-3">
+                        Select which columns contain each type of information. Name and URL are required.
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-xs font-semibold">Company Name *</Label>
+                          <Select value={fieldMapping.name || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, name: val})}>
+                            <SelectTrigger className="h-9 text-sm" data-testid="field-name">
+                              <SelectValue placeholder="Select column" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {columns.map(col => (
+                                <SelectItem key={col} value={col}>{col}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs font-semibold">Company URL *</Label>
+                          <Select value={fieldMapping.url || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, url: val})}>
+                            <SelectTrigger className="h-9 text-sm" data-testid="field-url">
+                              <SelectValue placeholder="Select column" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {columns.map(col => (
+                                <SelectItem key={col} value={col}>{col}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs font-semibold">Domain (Optional)</Label>
+                          <Select value={fieldMapping.domain || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, domain: val || null})}>
+                            <SelectTrigger className="h-9 text-sm" data-testid="field-domain">
+                              <SelectValue placeholder="Not used" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="__none__">Not used</SelectItem>
+                              {columns.map(col => (
+                                <SelectItem key={col} value={col}>{col}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs font-semibold">Headquarters (Optional)</Label>
+                          <Select value={fieldMapping.headquarters || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, headquarters: val || null})}>
+                            <SelectTrigger className="h-9 text-sm" data-testid="field-headquarters">
+                              <SelectValue placeholder="Not used" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="__none__">Not used</SelectItem>
+                              {columns.map(col => (
+                                <SelectItem key={col} value={col}>{col}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs font-semibold">Employees (Optional)</Label>
+                          <Select value={fieldMapping.employees || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, employees: val || null})}>
+                            <SelectTrigger className="h-9 text-sm" data-testid="field-employees">
+                              <SelectValue placeholder="Not used" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="__none__">Not used</SelectItem>
+                              {columns.map(col => (
+                                <SelectItem key={col} value={col}>{col}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Accounts Preview */}
                 {accounts.length > 0 && (
                   <div className="pt-4 border-t">
@@ -443,8 +528,8 @@ function App() {
                     <div className="max-h-40 overflow-y-auto space-y-2">
                       {accounts.slice(0, 5).map((acc, idx) => (
                         <div key={idx} className="text-sm p-2 bg-gray-50 rounded border">
-                          <span className="font-medium">{acc.name}</span>
-                          <span className="text-gray-600 ml-2">- {acc.url}</span>
+                          <span className="font-medium">{acc[fieldMapping.name] || Object.values(acc)[0]}</span>
+                          <span className="text-gray-600 ml-2">- {acc[fieldMapping.url] || Object.values(acc)[1]}</span>
                         </div>
                       ))}
                       {accounts.length > 5 && (
