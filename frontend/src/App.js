@@ -27,6 +27,20 @@ function App() {
   const [selectedMethods, setSelectedMethods] = useState(['ai_claude']);
   const [analysisDepth, setAnalysisDepth] = useState('medium');
   
+  // Field mapping
+  const [columns, setColumns] = useState([]);
+  const [fieldMapping, setFieldMapping] = useState({
+    name: null,
+    url: null,
+    domain: null,
+    headquarters: null,
+    employees: null
+  });
+  const [showFieldMapping, setShowFieldMapping] = useState(false);
+  
+  // Expanded justifications
+  const [expandedRows, setExpandedRows] = useState(new Set());
+  
   // Manual entry
   const [manualName, setManualName] = useState('');
   const [manualUrl, setManualUrl] = useState('');
