@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import '@/App.css';
 import axios from 'axios';
-import { Upload, Download, Trash2, Settings, Globe, Brain, Sparkles } from 'lucide-react';
+import { Upload, Download, Trash2, Settings, Globe, Brain, Sparkles, FileSpreadsheet } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
