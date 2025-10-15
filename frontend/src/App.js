@@ -700,7 +700,9 @@ function App() {
                               data-testid="result-row"
                             >
                               <TableCell className="font-medium">{result.name}</TableCell>
-                              <TableCell className="text-sm text-gray-600 max-w-xs truncate">{result.url}</TableCell>
+                              <TableCell className="text-sm text-gray-600 max-w-xs truncate">
+                                {result.url || <span className="italic text-gray-400">No URL</span>}
+                              </TableCell>
                               <TableCell>
                                 <Badge className={`${getRegionBadgeColor(result.region)} text-white border-0`}>
                                   {result.region}
