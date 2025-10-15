@@ -262,19 +262,26 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
             # Fallback to old logic
             mapped_data = account_data
         
-        # Ensure we have at least name and url
-        if 'name' not in mapped_data or 'url' not in mapped_data:
-            # Try to find them
+        # Ensure we have at least name
+        if 'name' not in mapped_data:
+            # Try to find it
             for key, value in account_data.items():
                 key_lower = str(key).lower()
                 if 'name' in key_lower or 'company' in key_lower or 'account' in key_lower:
                     mapped_data['name'] = value
-                if 'url' in key_lower or 'website' in key_lower or 'link' in key_lower or 'domain' in key_lower:
+                    break
+        
+        # Try to find URL if not mapped
+        if 'url' not in mapped_data:
+            for key, value in account_data.items():
+                key_lower = str(key).lower()
+                if 'url' in key_lower or 'website' in key_lower or 'link' in key_lower:
                     mapped_data['url'] = value
+                    break
         
         account = Account(
             name=str(mapped_data.get('name', 'Unknown')),
-            url=str(mapped_data.get('url', '')),
+            url=str(mapped_data.get('url', '')) if mapped_data.get('url') else None,
             domain=str(mapped_data.get('domain', '')) if mapped_data.get('domain') else None,
             headquarters=str(mapped_data.get('headquarters', '')) if mapped_data.get('headquarters') else None,
             employees=str(mapped_data.get('employees', '')) if mapped_data.get('employees') else None
