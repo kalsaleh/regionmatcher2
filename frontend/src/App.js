@@ -41,6 +41,10 @@ function App() {
   // Expanded justifications
   const [expandedRows, setExpandedRows] = useState(new Set());
   
+  // Progress tracking
+  const [analysisProgress, setAnalysisProgress] = useState(null);
+  const [jobId, setJobId] = useState(null);
+  
   // Manual entry
   const [manualName, setManualName] = useState('');
   const [manualUrl, setManualUrl] = useState('');
