@@ -54,7 +54,17 @@ function App() {
 
   useEffect(() => {
     loadResults();
+    loadCacheStats();
   }, []);
+  
+  const loadCacheStats = async () => {
+    try {
+      const response = await axios.get(`${API}/cache/stats`);
+      setCacheStats(response.data);
+    } catch (error) {
+      console.error('Error loading cache stats:', error);
+    }
+  };
 
   const loadResults = async () => {
     try {
