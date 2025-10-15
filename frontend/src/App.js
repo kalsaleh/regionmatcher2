@@ -470,7 +470,10 @@ function App() {
                           {file ? file.name : 'Click to upload or drag and drop'}
                         </p>
                         <p className="text-sm text-gray-600 mt-1">
-                          CSV or Excel files (max 10MB)
+                          CSV or Excel files (up to 100MB, any number of accounts)
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          💡 Large files (100+ accounts) automatically use background processing
                         </p>
                       </div>
                     </div>
