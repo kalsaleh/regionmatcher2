@@ -452,13 +452,15 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
     
     total_accounts = len(request.accounts)
     
+    # Create job_id for progress tracking (even for non-background)
+    job_id = str(uuid.uuid4())
+    
     # For large files (>50 accounts), recommend background processing
     if total_accounts > 50 and not background:
         logging.info(f"Large batch ({total_accounts} accounts) - processing in batches with progress")
     
-    # If background processing requested
-    if background:
-        job_id = str(uuid.uuid4())
+    # Always use background processing now for progress tracking
+    if background or total_accounts > 20:
         # Start background task
         asyncio.create_task(process_batch_with_progress(job_id, request))
         return AnalysisResponse(
