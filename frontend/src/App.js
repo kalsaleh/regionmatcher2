@@ -394,13 +394,27 @@ function App() {
             {/* Settings Card */}
             <Card className="border-2 border-indigo-100 shadow-lg">
               <CardHeader className="bg-gradient-to-r from-indigo-50 to-purple-50 border-b">
-                <CardTitle className="flex items-center gap-2">
-                  <Settings className="w-5 h-5" />
-                  Analysis Settings
-                </CardTitle>
-                <CardDescription>
-                  Configure your analysis methods and depth
-                </CardDescription>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Settings className="w-5 h-5" />
+                      Analysis Settings
+                    </CardTitle>
+                    <CardDescription>
+                      Configure your analysis methods and depth
+                    </CardDescription>
+                  </div>
+                  <div className="text-right">
+                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                      ⚡ Optimized
+                    </Badge>
+                    {cacheStats && cacheStats.cached_entries > 0 && (
+                      <p className="text-xs text-gray-600 mt-1">
+                        {cacheStats.cached_entries} cached
+                      </p>
+                    )}
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="pt-6 space-y-6">
                 <div className="space-y-3">
