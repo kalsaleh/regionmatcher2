@@ -147,16 +147,30 @@ function App() {
         if (progress.status === 'completed') {
           // Reload results
           await loadResults();
+          await loadCacheStats();
           setAnalyzing(false);
           setAnalysisProgress(null);
           setJobId(null);
-          toast.success(progress.message);
+          
+          // Show success notification with sound
+          toast.success(`🎉 ${progress.message}`, {
+            duration: 6000,
+            style: {
+              background: '#10b981',
+              color: '#fff',
+              fontSize: '16px',
+              fontWeight: 'bold'
+            }
+          });
+          
           return true; // Stop polling
         } else if (progress.status === 'failed') {
           setAnalyzing(false);
           setAnalysisProgress(null);
           setJobId(null);
-          toast.error(progress.message);
+          toast.error(`❌ ${progress.message}`, {
+            duration: 5000
+          });
           return true; // Stop polling
         }
         
@@ -167,13 +181,13 @@ function App() {
       }
     };
     
-    // Poll every 2 seconds
+    // Poll every 1 second for more responsive updates
     const interval = setInterval(async () => {
       const done = await checkProgress();
       if (done) {
         clearInterval(interval);
       }
-    }, 2000);
+    }, 1000);
     
     // Initial check
     await checkProgress();
