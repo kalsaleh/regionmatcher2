@@ -48,6 +48,9 @@ function App() {
   // Manual entry
   const [manualName, setManualName] = useState('');
   const [manualUrl, setManualUrl] = useState('');
+  
+  // Cache stats
+  const [cacheStats, setCacheStats] = useState(null);
 
   useEffect(() => {
     loadResults();
