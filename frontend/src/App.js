@@ -609,6 +609,29 @@ function App() {
                   </div>
                 )}
 
+                {/* Progress Indicator */}
+                {analysisProgress && (
+                  <div className="p-4 bg-indigo-50 border-2 border-indigo-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-semibold text-indigo-900">
+                        {analysisProgress.message}
+                      </span>
+                      <span className="text-sm font-bold text-indigo-600">
+                        {analysisProgress.percentage}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-indigo-200 rounded-full h-3 overflow-hidden">
+                      <div 
+                        className="bg-gradient-to-r from-indigo-600 to-purple-600 h-3 rounded-full transition-all duration-500"
+                        style={{ width: `${analysisProgress.percentage}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-gray-600 mt-2">
+                      {analysisProgress.processed} of {analysisProgress.total} accounts processed
+                    </p>
+                  </div>
+                )}
+
                 <Button 
                   onClick={handleAnalyze}
                   disabled={accounts.length === 0 || analyzing}
@@ -618,15 +641,21 @@ function App() {
                   {analyzing ? (
                     <>
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                      Analyzing...
+                      {analysisProgress ? 'Processing...' : 'Analyzing...'}
                     </>
                   ) : (
                     <>
                       <Brain className="w-5 h-5 mr-2" />
-                      Analyze Accounts
+                      Analyze {accounts.length > 100 ? `${accounts.length} Accounts (Background)` : 'Accounts'}
                     </>
                   )}
                 </Button>
+                
+                {accounts.length > 100 && !analyzing && (
+                  <p className="text-xs text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
+                    ⚡ Large file detected ({accounts.length} accounts). Will process in background with progress tracking.
+                  </p>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
