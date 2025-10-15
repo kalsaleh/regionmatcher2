@@ -438,9 +438,10 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
         )
     
     # Regular processing with batching for memory efficiency
-    max_concurrent = 5
+    # Increased concurrency for faster processing
+    max_concurrent = 12  # Increased from 5
     semaphore = asyncio.Semaphore(max_concurrent)
-    batch_size = 20
+    batch_size = 25  # Increased from 20
     
     all_results = []
     
