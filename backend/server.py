@@ -140,13 +140,18 @@ def analyze_domain(url: Optional[str]) -> tuple:
 async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str, use_smart_domain_check: bool = False, use_web_research: bool = False) -> tuple:
     """AI-powered region analysis using LLM"""
     
-    # Smart mode: Try domain analysis first for obvious cases
-    if use_smart_domain_check and account_data.get('url'):
+    # Smart mode: ONLY use for Light analysis to save time
+    # Medium and Deep always use full AI analysis
+    if use_smart_domain_check and depth == "light" and account_data.get('url'):
         region, short, detailed, confidence = analyze_domain(account_data.get('url'))
         if confidence == "High":
-            # Domain is obvious, skip AI for speed
-            logging.info(f"Smart mode: Using domain-only for {account_data.get('name')}")
+            # Domain is obvious, skip AI for speed (Light mode only)
+            logging.info(f"Smart mode: Using domain-only for {account_data.get('name')} (Light analysis)")
             return region, short, detailed, confidence
+    
+    # For Medium and Deep analysis, ALWAYS use AI even if domain seems obvious
+    if depth in ["medium", "deep"]:
+        logging.info(f"{depth.capitalize()} analysis requested - using full AI analysis for {account_data.get('name')}")
     
     # Perform web research if enabled
     web_research_context = ""
