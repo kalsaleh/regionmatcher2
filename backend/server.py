@@ -149,7 +149,7 @@ async def analyze_with_ai(account_data: dict, model_provider: str, model_name: s
     
     # Add employee count context for deep analysis
     employee_context = ""
-    if depth == "deep" and mapped_data.get('employees'):
+    if depth == "deep" and account_data.get('employees'):
         employee_context = """
     
 Regional Employee Count Patterns to Consider:
