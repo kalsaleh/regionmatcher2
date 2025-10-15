@@ -147,10 +147,30 @@ async def analyze_with_ai(account_data: dict, model_provider: str, model_name: s
     
     context = "\n".join(context_parts)
     
+    # Add employee count context for deep analysis
+    employee_context = ""
+    if depth == "deep" and mapped_data.get('employees'):
+        employee_context = """
+    
+Regional Employee Count Patterns to Consider:
+- AMER: US tech giants typically have 50k-500k+ employees (Apple, Google, Amazon, Microsoft)
+- AMER: US Fortune 500 companies average 80k+ employees
+- EMEA: European multinationals often have 100k-400k employees (Siemens, SAP, Deutsche Bank, Airbus)
+- EMEA: UK/German large corps typically 50k-150k
+- APAC: Japanese conglomerates frequently have 200k-400k employees (Toyota, Sony, Hitachi)
+- APAC: Chinese tech companies range 50k-300k (Alibaba, Tencent, Huawei)
+- APAC: Indian IT services firms often have 200k-600k employees (TCS, Infosys, Wipro)
+- Startups (<500 employees): Region harder to determine, rely more on HQ and domain
+- Mid-size (500-10k): Common across all regions
+- Enterprise (10k-50k): Could be any region, use with other indicators
+- Mega-corps (50k+): Check if employee count matches regional patterns above
+
+Note: Employee count alone is NOT definitive but can validate other indicators or highlight inconsistencies."""
+
     depth_prompts = {
         "light": "Based on the provided information, quickly determine if this company is based in EMEA, AMER, or APAC.",
         "medium": "Analyze the provided company information. Consider common indicators like domain extension, company name patterns, headquarters location, and known company information to determine if this company is based in EMEA, AMER, or APAC.",
-        "deep": "Perform a comprehensive analysis of this company. Consider: 1) Domain extension and URL patterns, 2) Company name and any geographical indicators, 3) Headquarters location if provided, 4) Employee count patterns by region, 5) Industry patterns and regional presence, 6) Any other relevant factors. Determine if this company is based in EMEA (Europe, Middle East, Africa), AMER (Americas), or APAC (Asia-Pacific)."
+        "deep": f"Perform a comprehensive analysis of this company. Consider: 1) Domain extension and URL patterns, 2) Company name and any geographical indicators, 3) Headquarters location if provided, 4) Employee count and regional employment patterns, 5) Industry patterns and regional presence, 6) Any other relevant factors.{employee_context}\n\nDetermine if this company is based in EMEA (Europe, Middle East, Africa), AMER (Americas), or APAC (Asia-Pacific)."
     }
     
     prompt = f"""{depth_prompts[depth]}
