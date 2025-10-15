@@ -287,6 +287,16 @@ function App() {
       toast.error('Error clearing results');
     }
   };
+  
+  const handleClearCache = async () => {
+    try {
+      const response = await axios.delete(`${API}/cache`);
+      toast.success(response.data.message);
+      await loadCacheStats();
+    } catch (error) {
+      toast.error('Error clearing cache');
+    }
+  };
 
   const toggleMethod = (method) => {
     setSelectedMethods(prev => 
