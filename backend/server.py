@@ -535,6 +535,21 @@ async def clear_results():
     return {"deleted_count": result.deleted_count}
 
 
+@api_router.get("/cache/stats")
+async def get_cache_stats():
+    """Get cache statistics"""
+    return {
+        "cached_entries": len(analysis_cache),
+        "message": f"Cache contains {len(analysis_cache)} analyzed companies"
+    }
+
+@api_router.delete("/cache")
+async def clear_cache():
+    """Clear analysis cache"""
+    count = len(analysis_cache)
+    analysis_cache.clear()
+    return {"message": f"Cache cleared. Removed {count} entries."}
+
 @api_router.get("/")
 async def root():
     return {"message": "Account Region Classifier API"}
