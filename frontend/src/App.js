@@ -130,16 +130,23 @@ function App() {
       return;
     }
     
+    if (showFieldMapping && (!fieldMapping.name || !fieldMapping.url)) {
+      toast.error('Please map at least Name and URL fields');
+      return;
+    }
+    
     setAnalyzing(true);
     
     try {
       const response = await axios.post(`${API}/analyze`, {
         accounts: accounts,
         methods: selectedMethods,
-        analysis_depth: analysisDepth
+        analysis_depth: analysisDepth,
+        field_mapping: showFieldMapping ? fieldMapping : null
       });
       
       setResults(response.data.results);
+      setShowFieldMapping(false);
       toast.success(`Successfully analyzed ${response.data.total_processed} accounts!`);
     } catch (error) {
       toast.error('Error analyzing accounts: ' + error.message);
