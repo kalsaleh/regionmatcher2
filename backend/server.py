@@ -148,6 +148,23 @@ async def analyze_with_ai(account_data: dict, model_provider: str, model_name: s
             logging.info(f"Smart mode: Using domain-only for {account_data.get('name')}")
             return region, short, detailed, confidence
     
+    # Perform web research if enabled
+    web_research_context = ""
+    if use_web_research:
+        try:
+            research_data = await web_research_service.research_company(
+                url=account_data.get('url'),
+                company_name=account_data.get('name')
+            )
+            web_research_context = web_research_service.format_research_for_ai(
+                research_data,
+                account_data.get('name'),
+                account_data.get('url')
+            )
+            logging.info(f"Web research completed for {account_data.get('name')}")
+        except Exception as e:
+            logging.error(f"Web research failed: {str(e)}")
+    
     # Build context from available fields
     context_parts = []
     if account_data.get('name'):
@@ -162,6 +179,10 @@ async def analyze_with_ai(account_data: dict, model_provider: str, model_name: s
         context_parts.append(f"Number of Employees: {account_data['employees']}")
     
     context = "\n".join(context_parts)
+    
+    # Add web research context if available
+    if web_research_context:
+        context += web_research_context
     
     # Add employee count context for deep analysis
     employee_context = ""
