@@ -246,7 +246,7 @@ function App() {
     }
   };
 
-  const handleExport = () => {
+  const handleExportCSV = () => {
     if (results.length === 0) {
       toast.error('No results to export');
       return;
@@ -283,7 +283,47 @@ function App() {
     a.download = `region-analysis-${Date.now()}.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
-    toast.success('Results exported successfully!');
+    toast.success('CSV exported successfully!');
+  };
+  
+  const handleExportExcel = () => {
+    if (results.length === 0) {
+      toast.error('No results to export');
+      return;
+    }
+    
+    // Prepare data for Excel
+    const excelData = results.map(r => ({
+      'Company Name': r.name || '',
+      'URL': r.url || '',
+      'Region': r.region || '',
+      'Confidence': r.confidence || '',
+      'Method': r.method_used || '',
+      'Short Summary': r.short_justification || '',
+      'Detailed Justification': r.justification || ''
+    }));
+    
+    // Create worksheet
+    const ws = XLSX.utils.json_to_sheet(excelData);
+    
+    // Set column widths
+    ws['!cols'] = [
+      { wch: 30 },  // Company Name
+      { wch: 40 },  // URL
+      { wch: 10 },  // Region
+      { wch: 12 },  // Confidence
+      { wch: 30 },  // Method
+      { wch: 50 },  // Short Summary
+      { wch: 80 }   // Detailed Justification
+    ];
+    
+    // Create workbook
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Region Analysis');
+    
+    // Generate and download
+    XLSX.writeFile(wb, `region-analysis-${Date.now()}.xlsx`);
+    toast.success('Excel file exported successfully!');
   };
   
   const toggleRowExpansion = (id) => {
