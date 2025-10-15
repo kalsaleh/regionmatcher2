@@ -123,6 +123,49 @@ function App() {
     toast.success('Account added!');
   };
 
+  const pollProgress = async (jobId) => {
+    const checkProgress = async () => {
+      try {
+        const response = await axios.get(`${API}/progress/${jobId}`);
+        const progress = response.data;
+        
+        setAnalysisProgress(progress);
+        
+        if (progress.status === 'completed') {
+          // Reload results
+          await loadResults();
+          setAnalyzing(false);
+          setAnalysisProgress(null);
+          setJobId(null);
+          toast.success(progress.message);
+          return true; // Stop polling
+        } else if (progress.status === 'failed') {
+          setAnalyzing(false);
+          setAnalysisProgress(null);
+          setJobId(null);
+          toast.error(progress.message);
+          return true; // Stop polling
+        }
+        
+        return false; // Continue polling
+      } catch (error) {
+        console.error('Error checking progress:', error);
+        return false;
+      }
+    };
+    
+    // Poll every 2 seconds
+    const interval = setInterval(async () => {
+      const done = await checkProgress();
+      if (done) {
+        clearInterval(interval);
+      }
+    }, 2000);
+    
+    // Initial check
+    await checkProgress();
+  };
+  
   const handleAnalyze = async () => {
     if (accounts.length === 0) {
       toast.error('Please upload accounts first');
@@ -140,22 +183,45 @@ function App() {
     }
     
     setAnalyzing(true);
+    setAnalysisProgress(null);
+    
+    const useBackground = accounts.length > 100;
     
     try {
-      const response = await axios.post(`${API}/analyze`, {
-        accounts: accounts,
-        methods: selectedMethods,
-        analysis_depth: analysisDepth,
-        field_mapping: showFieldMapping ? fieldMapping : null
-      });
-      
-      setResults(response.data.results);
-      setShowFieldMapping(false);
-      toast.success(`Successfully analyzed ${response.data.total_processed} accounts!`);
+      if (useBackground) {
+        // Use background processing for large files
+        toast.info(`Processing ${accounts.length} accounts in background. This may take a few minutes...`);
+        
+        const response = await axios.post(`${API}/analyze?background=true`, {
+          accounts: accounts,
+          methods: selectedMethods,
+          analysis_depth: analysisDepth,
+          field_mapping: showFieldMapping ? fieldMapping : null
+        });
+        
+        if (response.data.job_id) {
+          setJobId(response.data.job_id);
+          setShowFieldMapping(false);
+          await pollProgress(response.data.job_id);
+        }
+      } else {
+        // Regular processing for smaller files
+        const response = await axios.post(`${API}/analyze`, {
+          accounts: accounts,
+          methods: selectedMethods,
+          analysis_depth: analysisDepth,
+          field_mapping: showFieldMapping ? fieldMapping : null
+        });
+        
+        setResults(response.data.results);
+        setShowFieldMapping(false);
+        setAnalyzing(false);
+        toast.success(`Successfully analyzed ${response.data.total_processed} accounts!`);
+      }
     } catch (error) {
       toast.error('Error analyzing accounts: ' + error.message);
-    } finally {
       setAnalyzing(false);
+      setAnalysisProgress(null);
     }
   };
 
