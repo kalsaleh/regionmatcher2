@@ -60,6 +60,27 @@ class Account(BaseModel):
     confidence: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class EnrichmentData(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    url: Optional[str] = None
+    # Enrichment fields
+    hq_country: Optional[str] = None
+    founded_country: Optional[str] = None
+    employee_count: Optional[str] = None
+    employee_range: Optional[str] = None
+    revenue: Optional[str] = None
+    revenue_range: Optional[str] = None
+    description: Optional[str] = None
+    business_type: Optional[str] = None  # Digital Native, Digitally Transformed, Traditional
+    revenue_model: Optional[str] = None  # Subscription, B2B, Commission, Fees, etc.
+    stage: Optional[str] = None  # Established, Growth, Startup
+    funding_stage: Optional[str] = None  # Series A/B/C/D/E/G, Pre-seed, etc.
+    method_used: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 class FileUploadResponse(BaseModel):
     accounts: List[dict]
     count: int
