@@ -99,6 +99,8 @@ class AnalysisRequest(BaseModel):
     methods: List[str]
     analysis_depth: str
     field_mapping: Optional[FieldMapping] = None
+    mode: str = "classification"  # "classification" or "enrichment"
+    enrichment_fields: Optional[List[str]] = None  # Which fields to enrich
 
 class AnalysisProgress(BaseModel):
     processed: int
