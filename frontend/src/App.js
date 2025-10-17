@@ -67,7 +67,7 @@ function App() {
   useEffect(() => {
     loadResults();
     loadCacheStats();
-  }, []);
+  }, [mode]); // Reload when mode changes
   
   const loadCacheStats = async () => {
     try {
