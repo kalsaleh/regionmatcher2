@@ -233,7 +233,9 @@ function App() {
         accounts: accounts,
         methods: selectedMethods,
         analysis_depth: analysisDepth,
-        field_mapping: showFieldMapping ? fieldMapping : null
+        field_mapping: showFieldMapping ? fieldMapping : null,
+        mode: mode,
+        enrichment_fields: mode === 'enrichment' ? enrichmentFields : null
       });
       
       if (response.data.job_id) {
