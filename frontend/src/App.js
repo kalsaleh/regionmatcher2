@@ -300,21 +300,46 @@ function App() {
   };
   
   const handleExportExcel = () => {
-    if (results.length === 0) {
+    if (!results || results.length === 0) {
       toast.error('No results to export');
       return;
     }
     
-    // Prepare data for Excel
-    const excelData = results.map(r => ({
-      'Company Name': r.name || '',
-      'URL': r.url || '',
-      'Region': r.region || '',
-      'Confidence': r.confidence || '',
-      'Method': r.method_used || '',
-      'Short Summary': r.short_justification || '',
-      'Detailed Justification': r.justification || ''
-    }));
+    // Prepare data based on mode
+    let excelData;
+    if (mode === 'enrichment') {
+      // Export enrichment data
+      excelData = results.map(r => ({
+        'Company Name': r.name || '',
+        'URL': r.url || '',
+        'Founding Date': r.founding_date || '',
+        'Founding Country': r.founding_country || '',
+        'Headquarters': r.headquarters || '',
+        'HQ Country': r.hq_country || '',
+        'Description': r.description || '',
+        'Employee Count': r.employee_count || '',
+        'Employee Range': r.employee_range || '',
+        'Funding Data': r.funding_data || '',
+        'Funding Stage': r.funding_stage || '',
+        'Revenue': r.revenue || '',
+        'Revenue Range': r.revenue_range || '',
+        'Business Type': r.business_type || '',
+        'Revenue Model': r.revenue_model || '',
+        'Stage': r.stage || '',
+        'Method': r.method_used || ''
+      }));
+    } else {
+      // Export classification data
+      excelData = results.map(r => ({
+        'Company Name': r.name || '',
+        'URL': r.url || '',
+        'Region': r.region || '',
+        'Confidence': r.confidence || '',
+        'Method': r.method_used || '',
+        'Short Summary': r.short_justification || '',
+        'Detailed Justification': r.justification || ''
+      }));
+    }
     
     // Create worksheet
     const ws = XLSX.utils.json_to_sheet(excelData);
