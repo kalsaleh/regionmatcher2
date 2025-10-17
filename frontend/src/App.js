@@ -52,6 +52,17 @@ function App() {
   
   // Cache stats
   const [cacheStats, setCacheStats] = useState(null);
+  
+  // Mode selection
+  const [mode, setMode] = useState('classification'); // 'classification' or 'enrichment'
+  
+  // Enrichment field selection
+  const [enrichmentFields, setEnrichmentFields] = useState([
+    'founding_date', 'founding_country', 'headquarters', 'hq_country',
+    'description', 'employee_count', 'employee_range', 'funding_data',
+    'funding_stage', 'revenue', 'revenue_range', 'business_type',
+    'revenue_model', 'stage'
+  ]);
 
   useEffect(() => {
     loadResults();
