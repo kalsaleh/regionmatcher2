@@ -647,13 +647,21 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
     all_results = []
     processed = 0
     
+    # Determine processing function based on mode
+    if request.mode == "enrichment":
+        process_function = process_single_enrichment
+        action_word = "enriched"
+    else:
+        process_function = process_single_account
+        action_word = "analyzed"
+    
     # Initialize progress tracking
     analysis_progress[job_id] = {
         "status": "processing",
         "processed": 0,
         "total": total_accounts,
         "percentage": 0.0,
-        "message": "Starting analysis..."
+        "message": f"Starting {action_word}..."
     }
     
     try:
@@ -664,7 +672,7 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
             analysis_progress[job_id]["message"] = f"Processing batch {i//batch_size + 1}..."
             
             tasks = [
-                process_single_account(account_data, request, semaphore)
+                process_function(account_data, request, semaphore)
                 for account_data in batch
             ]
             
@@ -689,21 +697,22 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
         # Mark as completed
         analysis_progress[job_id].update({
             "status": "completed",
-            "message": f"Successfully analyzed {processed} accounts!"
+            "message": f"Successfully {action_word} {processed} accounts!"
         })
         
     except Exception as e:
-        logging.error(f"Analysis error: {str(e)}")
+        logging.error(f"Processing error: {str(e)}")
         analysis_progress[job_id].update({
             "status": "failed",
-            "message": f"Analysis failed: {str(e)}"
+            "message": f"Processing failed: {str(e)}"
         })
     
-    return AnalysisResponse(
-        results=all_results,
-        total_processed=len(all_results),
-        job_id=job_id
-    )
+    return {
+        "results": all_results,
+        "total_processed": len(all_results),
+        "job_id": job_id,
+        "mode": request.mode
+    }
 
 
 @api_router.get("/progress/{job_id}", response_model=ProgressResponse)
