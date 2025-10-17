@@ -610,9 +610,9 @@ async def process_batch_with_progress(job_id: str, request: AnalysisRequest):
         })
 
 
-@api_router.post("/analyze", response_model=AnalysisResponse)
+@api_router.post("/analyze")
 async def analyze_accounts(request: AnalysisRequest, background: bool = False):
-    """Analyze accounts using selected methods with parallel processing
+    """Analyze or enrich accounts using selected methods with parallel processing
     
     Args:
         request: Analysis request with accounts and settings
@@ -621,7 +621,7 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
     
     total_accounts = len(request.accounts)
     
-    # Create job_id for progress tracking (even for non-background)
+    # Create job_id for progress tracking
     job_id = str(uuid.uuid4())
     
     # For large files (>50 accounts), recommend background processing
@@ -632,11 +632,12 @@ async def analyze_accounts(request: AnalysisRequest, background: bool = False):
     if background or total_accounts > 20:
         # Start background task
         asyncio.create_task(process_batch_with_progress(job_id, request))
-        return AnalysisResponse(
-            results=[],
-            total_processed=0,
-            job_id=job_id
-        )
+        return {
+            "results": [],
+            "total_processed": 0,
+            "job_id": job_id,
+            "mode": request.mode
+        }
     
     # Regular processing with progress tracking
     max_concurrent = 12
