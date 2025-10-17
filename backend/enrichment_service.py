@@ -35,17 +35,20 @@ async def enrich_company_data(
     
     # Build field descriptions for AI
     field_descriptions = {
-        "hq_country": "Headquarters country (e.g., 'United States', 'Germany', 'Japan')",
-        "founded_country": "Country where company was founded",
-        "employee_count": "Exact number of employees if known",
-        "employee_range": "Employee range (e.g., '1-10', '11-50', '51-200', '201-500', '501-1000', '1001-5000', '5001-10000', '10000+')",
-        "revenue": "Annual revenue if known (e.g., '$500M', '€2B')",
-        "revenue_range": "Revenue range (e.g., '$1M-$10M', '$10M-$50M', '$50M-$100M', '$100M-$500M', '$500M-$1B', '$1B+')",
+        "founding_date": "Founding date or year (e.g., '2010', 'January 2010', '2010-01-15')",
+        "founding_country": "Country where company was founded (e.g., 'United States', 'Germany')",
+        "headquarters": "Full headquarters location (e.g., 'San Francisco, California, USA')",
+        "hq_country": "Headquarters country only (e.g., 'United States', 'Germany', 'Japan')",
         "description": "Brief 1-2 sentence description of what the company does",
+        "employee_count": "Exact number of employees if known (e.g., '5000', '250')",
+        "employee_range": "Employee range: '1-10', '11-50', '51-200', '201-500', '501-1000', '1001-5000', '5001-10000', '10000+'",
+        "funding_data": "Total funding raised if known (e.g., '$50M', '€100M', 'Bootstrapped')",
+        "funding_stage": "Funding stage: 'Bootstrapped', 'Pre-seed', 'Seed', 'Series A', 'Series B', 'Series C', 'Series D', 'Series E', 'Series G', 'Public', 'Acquired', 'Unknown', 'N/A'",
+        "revenue": "Annual revenue if known (e.g., '$500M', '€2B', 'Not Public')",
+        "revenue_range": "Revenue range: '$0-$1M', '$1M-$10M', '$10M-$50M', '$50M-$100M', '$100M-$500M', '$500M-$1B', '$1B+'",
         "business_type": "One of: 'Digital Native' (born in cloud, selling primarily digitally), 'Digitally Transformed' (traditional business evolved digital), 'Traditional' (primarily offline/physical)",
-        "revenue_model": "Primary revenue model: 'Subscription', 'B2B Sales', 'B2C Sales', 'Commission', 'Fees', 'Advertising', 'Marketplace', 'Licensing', 'Freemium', 'Other'",
-        "stage": "Company stage: 'Established' (mature, proven), 'Growth' (scaling rapidly), 'Startup' (early stage)",
-        "funding_stage": "Funding stage: 'Bootstrapped', 'Pre-seed', 'Seed', 'Series A', 'Series B', 'Series C', 'Series D', 'Series E', 'Series F', 'Series G+', 'Public', 'Acquired', 'Unknown', 'N/A'"
+        "revenue_model": "Primary revenue model: 'Subscription', 'B2B', 'B2C', 'Commission', 'Fees', 'Advertising', 'Marketplace', 'Licensing', 'Freemium', 'Transaction-based', 'Other'",
+        "stage": "Company stage: 'Established' (mature, proven), 'Growth' (scaling rapidly), 'Startup' (early stage)"
     }
     
     # Build context
