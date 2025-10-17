@@ -276,18 +276,46 @@ function App() {
       return stringField;
     };
     
-    const csv = [
-      ['Name', 'URL', 'Region', 'Confidence', 'Method', 'Short Summary', 'Detailed Justification'].join(','),
-      ...results.map(r => [
-        escapeCsvField(r.name),
-        escapeCsvField(r.url),
-        escapeCsvField(r.region),
-        escapeCsvField(r.confidence),
-        escapeCsvField(r.method_used),
-        escapeCsvField(r.short_justification),
-        escapeCsvField(r.justification)
-      ].join(','))
-    ].join('\n');
+    let csv;
+    if (mode === 'enrichment') {
+      // CSV for enrichment
+      csv = [
+        ['Name', 'URL', 'Founding Date', 'Founding Country', 'Headquarters', 'HQ Country', 'Description', 'Employee Count', 'Employee Range', 'Funding Data', 'Funding Stage', 'Revenue', 'Revenue Range', 'Business Type', 'Revenue Model', 'Stage', 'Method'].join(','),
+        ...results.map(r => [
+          escapeCsvField(r.name),
+          escapeCsvField(r.url),
+          escapeCsvField(r.founding_date),
+          escapeCsvField(r.founding_country),
+          escapeCsvField(r.headquarters),
+          escapeCsvField(r.hq_country),
+          escapeCsvField(r.description),
+          escapeCsvField(r.employee_count),
+          escapeCsvField(r.employee_range),
+          escapeCsvField(r.funding_data),
+          escapeCsvField(r.funding_stage),
+          escapeCsvField(r.revenue),
+          escapeCsvField(r.revenue_range),
+          escapeCsvField(r.business_type),
+          escapeCsvField(r.revenue_model),
+          escapeCsvField(r.stage),
+          escapeCsvField(r.method_used)
+        ].join(','))
+      ].join('\n');
+    } else {
+      // CSV for classification
+      csv = [
+        ['Name', 'URL', 'Region', 'Confidence', 'Method', 'Short Summary', 'Detailed Justification'].join(','),
+        ...results.map(r => [
+          escapeCsvField(r.name),
+          escapeCsvField(r.url),
+          escapeCsvField(r.region),
+          escapeCsvField(r.confidence),
+          escapeCsvField(r.method_used),
+          escapeCsvField(r.short_justification),
+          escapeCsvField(r.justification)
+        ].join(','))
+      ].join('\n');
+    }
     
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = window.URL.createObjectURL(blob);
