@@ -751,10 +751,13 @@ async def get_results(mode: str = "classification"):
 
 
 @api_router.delete("/results")
-async def clear_results():
+async def clear_results(mode: str = "classification"):
     """Clear all results"""
-    result = await db.accounts.delete_many({})
-    return {"deleted_count": result.deleted_count}
+    if mode == "enrichment":
+        result = await db.enrichments.delete_many({})
+    else:
+        result = await db.accounts.delete_many({})
+    return {"deleted_count": result.deleted_count, "mode": mode}
 
 
 @api_router.get("/cache/stats")
