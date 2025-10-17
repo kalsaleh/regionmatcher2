@@ -260,7 +260,7 @@ function App() {
   };
 
   const handleExportCSV = () => {
-    if (results.length === 0) {
+    if (!results || results.length === 0) {
       toast.error('No results to export');
       return;
     }
