@@ -80,7 +80,7 @@ function App() {
 
   const loadResults = async () => {
     try {
-      const response = await axios.get(`${API}/results`);
+      const response = await axios.get(`${API}/results?mode=${mode}`);
       setResults(response.data);
     } catch (error) {
       console.error('Error loading results:', error);
