@@ -732,17 +732,22 @@ async def get_progress(job_id: str):
     )
 
 
-@api_router.get("/results", response_model=List[Account])
-async def get_results():
-    """Get all analyzed accounts"""
-    # Remove limit to get all results
-    accounts = await db.accounts.find({}, {"_id": 0}).to_list(None)
+@api_router.get("/results")
+async def get_results(mode: str = "classification"):
+    """Get all analyzed or enriched accounts"""
     
-    for account in accounts:
-        if isinstance(account['created_at'], str):
-            account['created_at'] = datetime.fromisoformat(account['created_at'])
+    if mode == "enrichment":
+        # Get enrichment results
+        results = await db.enrichments.find({}, {"_id": 0}).to_list(None)
+    else:
+        # Get classification results
+        results = await db.accounts.find({}, {"_id": 0}).to_list(None)
     
-    return accounts
+    for item in results:
+        if isinstance(item.get('created_at'), str):
+            item['created_at'] = datetime.fromisoformat(item['created_at'])
+    
+    return results
 
 
 @api_router.delete("/results")
