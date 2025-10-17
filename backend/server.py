@@ -334,6 +334,88 @@ async def upload_file(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=f"Error processing file: {str(e)}")
 
 
+async def process_single_enrichment(account_data: dict, request: AnalysisRequest, semaphore: asyncio.Semaphore) -> EnrichmentData:
+    """Process a single account for enrichment"""
+    
+    # Map fields
+    mapped_data = {}
+    if request.field_mapping:
+        fm = request.field_mapping
+        if fm.name:
+            mapped_data['name'] = account_data.get(fm.name, '')
+        if fm.url:
+            mapped_data['url'] = account_data.get(fm.url, '')
+    else:
+        mapped_data = account_data
+    
+    # Get name for cache
+    name = str(mapped_data.get('name', 'Unknown'))
+    url = str(mapped_data.get('url', '')) if mapped_data.get('url') else None
+    method_key = '_'.join(sorted(request.methods))
+    enrichment_fields_key = '_'.join(sorted(request.enrichment_fields or []))
+    cache_key = (name.lower(), url.lower() if url else '', method_key, 'enrichment', enrichment_fields_key)
+    
+    # Check cache
+    if cache_key in analysis_cache:
+        logging.info(f"Cache hit for enrichment: {name}")
+        return analysis_cache[cache_key]
+    
+    async with semaphore:
+        # Perform web research if using research methods
+        web_research_context = ""
+        if "ai_claude_research" in request.methods or "ai_gemini_research" in request.methods:
+            try:
+                research_data = await web_research_service.research_company(
+                    url=mapped_data.get('url'),
+                    company_name=mapped_data.get('name')
+                )
+                web_research_context = web_research_service.format_research_for_ai(
+                    research_data,
+                    mapped_data.get('name'),
+                    mapped_data.get('url')
+                )
+            except Exception as e:
+                logging.error(f"Web research failed: {str(e)}")
+        
+        # Determine AI provider
+        if "ai_claude" in request.methods or "ai_claude_research" in request.methods:
+            provider = "anthropic"
+            model = "claude-4-sonnet-20250514"
+            method_name = "AI Enrichment (Claude Sonnet 4)"
+        else:
+            provider = "gemini"
+            model = "gemini-2.5-pro"
+            method_name = "AI Enrichment (Gemini 2.5 Pro)"
+        
+        # Enrich company data
+        enriched_data = await enrich_company_data(
+            mapped_data,
+            provider,
+            model,
+            request.enrichment_fields or [],
+            web_research_context
+        )
+        
+        # Create enrichment object
+        enrichment = EnrichmentData(
+            name=name,
+            url=url,
+            **enriched_data,
+            method_used=method_name
+        )
+        
+        # Store in database
+        doc = enrichment.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        await db.enrichments.insert_one(doc)
+        
+        # Cache the result
+        analysis_cache[cache_key] = enrichment
+        logging.info(f"Cached enrichment for {name}")
+        
+        return enrichment
+
+
 async def process_single_account(account_data: dict, request: AnalysisRequest, semaphore: asyncio.Semaphore) -> Account:
     """Process a single account with rate limiting and caching"""
     
