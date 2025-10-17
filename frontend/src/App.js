@@ -964,6 +964,83 @@ function App() {
                     <Globe className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                     <p className="text-gray-600">No results yet. Upload and analyze accounts to see results.</p>
                   </div>
+                ) : mode === 'enrichment' ? (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="font-bold">Company</TableHead>
+                          <TableHead className="font-bold">URL</TableHead>
+                          <TableHead className="font-bold">Founding</TableHead>
+                          <TableHead className="font-bold">Headquarters</TableHead>
+                          <TableHead className="font-bold">Employees</TableHead>
+                          <TableHead className="font-bold">Revenue</TableHead>
+                          <TableHead className="font-bold">Business Type</TableHead>
+                          <TableHead className="font-bold">Method</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {results.map((result) => (
+                          <React.Fragment key={result.id}>
+                            <TableRow 
+                              className="cursor-pointer hover:bg-gray-50" 
+                              onClick={() => toggleRowExpansion(result.id)}
+                              data-testid="result-row"
+                            >
+                              <TableCell className="font-medium">{result.name}</TableCell>
+                              <TableCell className="text-sm text-gray-600 max-w-xs truncate">
+                                {result.url || <span className="italic text-gray-400">No URL</span>}
+                              </TableCell>
+                              <TableCell className="text-sm">
+                                <div>{result.founding_date || '-'}</div>
+                                <div className="text-xs text-gray-500">{result.founding_country || ''}</div>
+                              </TableCell>
+                              <TableCell className="text-sm">
+                                <div>{result.headquarters || '-'}</div>
+                                <div className="text-xs text-gray-500">{result.hq_country || ''}</div>
+                              </TableCell>
+                              <TableCell className="text-sm">
+                                <div>{result.employee_count || '-'}</div>
+                                <div className="text-xs text-gray-500">{result.employee_range || ''}</div>
+                              </TableCell>
+                              <TableCell className="text-sm">
+                                <div>{result.revenue || '-'}</div>
+                                <div className="text-xs text-gray-500">{result.revenue_range || ''}</div>
+                              </TableCell>
+                              <TableCell className="text-sm">
+                                <div>{result.business_type || '-'}</div>
+                                <div className="text-xs text-gray-500">{result.stage || ''}</div>
+                              </TableCell>
+                              <TableCell className="text-sm">{result.method_used}</TableCell>
+                            </TableRow>
+                            {expandedRows.has(result.id) && (
+                              <TableRow>
+                                <TableCell colSpan={8} className="bg-indigo-50/50 border-l-4 border-indigo-500">
+                                  <div className="p-4 grid grid-cols-2 gap-4">
+                                    <div>
+                                      <h4 className="text-sm font-bold text-indigo-900 mb-2">Description:</h4>
+                                      <p className="text-sm text-gray-800">{result.description || 'N/A'}</p>
+                                    </div>
+                                    <div>
+                                      <h4 className="text-sm font-bold text-indigo-900 mb-2">Funding:</h4>
+                                      <p className="text-sm text-gray-800">
+                                        <span className="font-medium">Stage:</span> {result.funding_stage || 'N/A'}<br/>
+                                        <span className="font-medium">Data:</span> {result.funding_data || 'N/A'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <h4 className="text-sm font-bold text-indigo-900 mb-2">Revenue Model:</h4>
+                                      <p className="text-sm text-gray-800">{result.revenue_model || 'N/A'}</p>
+                                    </div>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            )}
+                          </React.Fragment>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <Table>
