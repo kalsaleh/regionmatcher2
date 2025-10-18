@@ -1080,6 +1080,7 @@ function App() {
                     <Table>
                       <TableHeader>
                         <TableRow>
+                          <TableHead className="font-bold">SAM Score</TableHead>
                           <TableHead className="font-bold">Company</TableHead>
                           <TableHead className="font-bold">URL</TableHead>
                           {visibleEnrichmentColumns.description && <TableHead className="font-bold">Description</TableHead>}
@@ -1094,7 +1095,9 @@ function App() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {results.map((result) => (
+                        {results
+                          .sort((a, b) => (b.sam_score || 0) - (a.sam_score || 0))
+                          .map((result) => (
                           <React.Fragment key={result.id}>
                             <TableRow 
                               className="cursor-pointer hover:bg-gray-50" 
