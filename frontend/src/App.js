@@ -1118,6 +1118,19 @@ function App() {
                               onClick={() => toggleRowExpansion(result.id)}
                               data-testid="result-row"
                             >
+                              <TableCell>
+                                <div className="flex flex-col items-center gap-1">
+                                  <Badge className={`${getSamScoreBadgeColor(result.sam_score)} text-white border-0 px-3 py-1`}>
+                                    {result.sam_score || 'N/A'}
+                                  </Badge>
+                                  <span className="text-xs text-gray-600">{getSamScoreLabel(result.sam_score)}</span>
+                                  {result.data_confidence && (
+                                    <span className="text-xs text-gray-500">
+                                      {Math.round(result.data_confidence * 100)}% data
+                                    </span>
+                                  )}
+                                </div>
+                              </TableCell>
                               <TableCell className="font-medium">{result.name}</TableCell>
                               <TableCell className="text-sm text-gray-600 max-w-xs truncate">
                                 {result.url || <span className="italic text-gray-400">No URL</span>}
