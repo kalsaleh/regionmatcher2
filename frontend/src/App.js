@@ -290,10 +290,14 @@ function App() {
     
     let csv;
     if (mode === 'enrichment') {
-      // CSV for enrichment
+      // CSV for enrichment - sort by SAM score
+      const sortedResults = [...results].sort((a, b) => (b.sam_score || 0) - (a.sam_score || 0));
       csv = [
-        ['Name', 'URL', 'Founding Date', 'Founding Country', 'Headquarters', 'HQ Country', 'Description', 'Employee Count', 'Employee Range', 'Funding Data', 'Funding Stage', 'Revenue', 'Revenue Range', 'Business Type', 'Revenue Model', 'Stage', 'Method'].join(','),
-        ...results.map(r => [
+        ['SAM Score', 'Data Confidence', 'Priority', 'Name', 'URL', 'Founding Date', 'Founding Country', 'Headquarters', 'HQ Country', 'Description', 'Employee Count', 'Employee Range', 'Funding Data', 'Funding Stage', 'Revenue', 'Revenue Range', 'Business Type', 'Revenue Model', 'Stage', 'Method'].join(','),
+        ...sortedResults.map(r => [
+          escapeCsvField(r.sam_score || 'N/A'),
+          escapeCsvField(r.data_confidence ? `${Math.round(r.data_confidence * 100)}%` : 'N/A'),
+          escapeCsvField(getSamScoreLabel(r.sam_score)),
           escapeCsvField(r.name),
           escapeCsvField(r.url),
           escapeCsvField(r.founding_date),
