@@ -1082,11 +1082,14 @@ function App() {
                         <TableRow>
                           <TableHead className="font-bold">Company</TableHead>
                           <TableHead className="font-bold">URL</TableHead>
-                          <TableHead className="font-bold">Founding</TableHead>
-                          <TableHead className="font-bold">Headquarters</TableHead>
-                          <TableHead className="font-bold">Employees</TableHead>
-                          <TableHead className="font-bold">Revenue</TableHead>
-                          <TableHead className="font-bold">Business Type</TableHead>
+                          {visibleEnrichmentColumns.description && <TableHead className="font-bold">Description</TableHead>}
+                          {visibleEnrichmentColumns.founding && <TableHead className="font-bold">Founding</TableHead>}
+                          {visibleEnrichmentColumns.headquarters && <TableHead className="font-bold">Headquarters</TableHead>}
+                          {visibleEnrichmentColumns.employees && <TableHead className="font-bold">Employees</TableHead>}
+                          {visibleEnrichmentColumns.revenue && <TableHead className="font-bold">Revenue</TableHead>}
+                          {visibleEnrichmentColumns.revenue_model && <TableHead className="font-bold">Revenue Model</TableHead>}
+                          {visibleEnrichmentColumns.business_type && <TableHead className="font-bold">Business Type</TableHead>}
+                          {visibleEnrichmentColumns.funding && <TableHead className="font-bold">Funding</TableHead>}
                           <TableHead className="font-bold">Method</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -1102,46 +1105,114 @@ function App() {
                               <TableCell className="text-sm text-gray-600 max-w-xs truncate">
                                 {result.url || <span className="italic text-gray-400">No URL</span>}
                               </TableCell>
-                              <TableCell className="text-sm">
-                                <div>{result.founding_date || '-'}</div>
-                                <div className="text-xs text-gray-500">{result.founding_country || ''}</div>
-                              </TableCell>
-                              <TableCell className="text-sm">
-                                <div>{result.headquarters || '-'}</div>
-                                <div className="text-xs text-gray-500">{result.hq_country || ''}</div>
-                              </TableCell>
-                              <TableCell className="text-sm">
-                                <div>{result.employee_count || '-'}</div>
-                                <div className="text-xs text-gray-500">{result.employee_range || ''}</div>
-                              </TableCell>
-                              <TableCell className="text-sm">
-                                <div>{result.revenue || '-'}</div>
-                                <div className="text-xs text-gray-500">{result.revenue_range || ''}</div>
-                              </TableCell>
-                              <TableCell className="text-sm">
-                                <div>{result.business_type || '-'}</div>
-                                <div className="text-xs text-gray-500">{result.stage || ''}</div>
-                              </TableCell>
+                              {visibleEnrichmentColumns.description && (
+                                <TableCell className="text-sm max-w-md">
+                                  <div className="flex items-start gap-2">
+                                    <span className="flex-1 line-clamp-2">
+                                      {result.description && result.description !== 'Unknown' 
+                                        ? result.description 
+                                        : <span className="italic text-gray-400">No description</span>
+                                      }
+                                    </span>
+                                    {result.description && result.description !== 'Unknown' && result.description.length > 100 && (
+                                      <button 
+                                        className="text-indigo-600 hover:text-indigo-800 text-xs font-medium whitespace-nowrap"
+                                      >
+                                        {expandedRows.has(result.id) ? '▲' : '▼'}
+                                      </button>
+                                    )}
+                                  </div>
+                                </TableCell>
+                              )}
+                              {visibleEnrichmentColumns.founding && (
+                                <TableCell className="text-sm">
+                                  <div>{result.founding_date || '-'}</div>
+                                  <div className="text-xs text-gray-500">{result.founding_country || ''}</div>
+                                </TableCell>
+                              )}
+                              {visibleEnrichmentColumns.headquarters && (
+                                <TableCell className="text-sm">
+                                  <div>{result.headquarters || '-'}</div>
+                                  <div className="text-xs text-gray-500">{result.hq_country || ''}</div>
+                                </TableCell>
+                              )}
+                              {visibleEnrichmentColumns.employees && (
+                                <TableCell className="text-sm">
+                                  <div>{result.employee_count || '-'}</div>
+                                  <div className="text-xs text-gray-500">{result.employee_range || ''}</div>
+                                </TableCell>
+                              )}
+                              {visibleEnrichmentColumns.revenue && (
+                                <TableCell className="text-sm">
+                                  <div>{result.revenue || '-'}</div>
+                                  <div className="text-xs text-gray-500">{result.revenue_range || ''}</div>
+                                </TableCell>
+                              )}
+                              {visibleEnrichmentColumns.revenue_model && (
+                                <TableCell className="text-sm">
+                                  {result.revenue_model || '-'}
+                                </TableCell>
+                              )}
+                              {visibleEnrichmentColumns.business_type && (
+                                <TableCell className="text-sm">
+                                  <div>{result.business_type || '-'}</div>
+                                  <div className="text-xs text-gray-500">{result.stage || ''}</div>
+                                </TableCell>
+                              )}
+                              {visibleEnrichmentColumns.funding && (
+                                <TableCell className="text-sm">
+                                  <div>{result.funding_stage || '-'}</div>
+                                  <div className="text-xs text-gray-500">{result.funding_data || ''}</div>
+                                </TableCell>
+                              )}
                               <TableCell className="text-sm">{result.method_used}</TableCell>
                             </TableRow>
                             {expandedRows.has(result.id) && (
                               <TableRow>
-                                <TableCell colSpan={8} className="bg-indigo-50/50 border-l-4 border-indigo-500">
-                                  <div className="p-4 grid grid-cols-2 gap-4">
+                                <TableCell colSpan={20} className="bg-indigo-50/50 border-l-4 border-indigo-500">
+                                  <div className="p-4 space-y-4">
                                     <div>
-                                      <h4 className="text-sm font-bold text-indigo-900 mb-2">Description:</h4>
-                                      <p className="text-sm text-gray-800">{result.description || 'N/A'}</p>
-                                    </div>
-                                    <div>
-                                      <h4 className="text-sm font-bold text-indigo-900 mb-2">Funding:</h4>
-                                      <p className="text-sm text-gray-800">
-                                        <span className="font-medium">Stage:</span> {result.funding_stage || 'N/A'}<br/>
-                                        <span className="font-medium">Data:</span> {result.funding_data || 'N/A'}
+                                      <h4 className="text-sm font-bold text-indigo-900 mb-2">📝 Full Description:</h4>
+                                      <p className="text-sm text-gray-800 leading-relaxed">
+                                        {result.description && result.description !== 'Unknown' 
+                                          ? result.description 
+                                          : 'No description available'}
                                       </p>
                                     </div>
-                                    <div>
-                                      <h4 className="text-sm font-bold text-indigo-900 mb-2">Revenue Model:</h4>
-                                      <p className="text-sm text-gray-800">{result.revenue_model || 'N/A'}</p>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-3 border-t">
+                                      <div>
+                                        <h4 className="text-xs font-bold text-gray-700 mb-1">Founded</h4>
+                                        <p className="text-sm text-gray-800">{result.founding_date || 'N/A'} {result.founding_country && `(${result.founding_country})`}</p>
+                                      </div>
+                                      <div>
+                                        <h4 className="text-xs font-bold text-gray-700 mb-1">Headquarters</h4>
+                                        <p className="text-sm text-gray-800">{result.headquarters || 'N/A'} {result.hq_country && `(${result.hq_country})`}</p>
+                                      </div>
+                                      <div>
+                                        <h4 className="text-xs font-bold text-gray-700 mb-1">Employees</h4>
+                                        <p className="text-sm text-gray-800">{result.employee_count || result.employee_range || 'N/A'}</p>
+                                      </div>
+                                      <div>
+                                        <h4 className="text-xs font-bold text-gray-700 mb-1">💰 Revenue Model</h4>
+                                        <p className="text-sm text-gray-800 font-medium">{result.revenue_model || 'N/A'}</p>
+                                      </div>
+                                      <div>
+                                        <h4 className="text-xs font-bold text-gray-700 mb-1">Revenue</h4>
+                                        <p className="text-sm text-gray-800">{result.revenue || result.revenue_range || 'N/A'}</p>
+                                      </div>
+                                      <div>
+                                        <h4 className="text-xs font-bold text-gray-700 mb-1">Business Type</h4>
+                                        <p className="text-sm text-gray-800">{result.business_type || 'N/A'} {result.stage && `(${result.stage})`}</p>
+                                      </div>
+                                      <div>
+                                        <h4 className="text-xs font-bold text-gray-700 mb-1">💵 Funding</h4>
+                                        <p className="text-sm text-gray-800">
+                                          <span className="font-medium">Stage:</span> {result.funding_stage || 'N/A'}<br/>
+                                          {result.funding_data && result.funding_data !== 'Unknown' && (
+                                            <><span className="font-medium">Data:</span> {result.funding_data}</>
+                                          )}
+                                        </p>
+                                      </div>
                                     </div>
                                   </div>
                                 </TableCell>
