@@ -63,6 +63,18 @@ function App() {
     'funding_stage', 'revenue', 'revenue_range', 'business_type',
     'revenue_model', 'stage'
   ]);
+  
+  // Visible enrichment columns
+  const [visibleEnrichmentColumns, setVisibleEnrichmentColumns] = useState({
+    founding: true,
+    headquarters: true,
+    employees: true,
+    revenue: true,
+    business_type: true,
+    revenue_model: true,
+    funding: false,
+    description: true // Always show description
+  });
 
   useEffect(() => {
     loadResults();
