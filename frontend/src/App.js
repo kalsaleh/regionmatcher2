@@ -415,6 +415,20 @@ function App() {
       return newSet;
     });
   };
+  
+  const getSamScoreBadgeColor = (score) => {
+    if (!score) return 'bg-gray-400';
+    if (score >= 80) return 'bg-green-500';
+    if (score >= 50) return 'bg-yellow-500';
+    return 'bg-gray-400';
+  };
+  
+  const getSamScoreLabel = (score) => {
+    if (!score) return 'N/A';
+    if (score >= 80) return 'High Priority';
+    if (score >= 50) return 'Medium Priority';
+    return 'Low Priority';
+  };
 
   const handleClearResults = async () => {
     try {
