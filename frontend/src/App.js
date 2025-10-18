@@ -352,8 +352,12 @@ function App() {
     // Prepare data based on mode
     let excelData;
     if (mode === 'enrichment') {
-      // Export enrichment data
-      excelData = results.map(r => ({
+      // Export enrichment data - sort by SAM score
+      const sortedResults = [...results].sort((a, b) => (b.sam_score || 0) - (a.sam_score || 0));
+      excelData = sortedResults.map(r => ({
+        'SAM Score': r.sam_score || 'N/A',
+        'Data Confidence': r.data_confidence ? `${Math.round(r.data_confidence * 100)}%` : 'N/A',
+        'Priority': getSamScoreLabel(r.sam_score),
         'Company Name': r.name || '',
         'URL': r.url || '',
         'Founding Date': r.founding_date || '',
