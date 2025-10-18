@@ -172,6 +172,171 @@ def analyze_domain(url: Optional[str]) -> tuple:
     return "Unknown", "Unable to determine from domain", "Domain analysis: Unable to determine region from domain extension. Recommend using AI analysis with web research for accurate classification.", "Low"
 
 
+def calculate_sam_score(enrichment_data: dict) -> tuple:
+    """
+    Calculate SAM (Strategic Account Management) Score based on enriched data
+    
+    Returns: (sam_score, breakdown, confidence)
+    """
+    
+    # Helper: Extract numeric value from range strings
+    def extract_midpoint(range_str):
+        if not range_str or range_str == 'Unknown':
+            return 0
+        # Handle formats like "51-200", "$10M-$50M", "1001-5000"
+        import re
+        numbers = re.findall(r'[\d,]+', str(range_str).replace(',', ''))
+        if len(numbers) >= 2:
+            return (float(numbers[0]) + float(numbers[1])) / 2
+        elif len(numbers) == 1:
+            return float(numbers[0])
+        return 0
+    
+    # Helper: Normalize value to 0-1 using simple scaling
+    def normalize(value, max_val, min_val=0):
+        if max_val == min_val:
+            return 0
+        return min(max(((value - min_val) / (max_val - min_val)), 0), 1)
+    
+    # Helper: Check for tech keywords in description
+    def has_tech_keywords(description):
+        if not description or description == 'Unknown':
+            return 0
+        desc_lower = description.lower()
+        keywords = ['api', 'platform', 'cloud', 'developer', 'saas', 'infrastructure', 
+                   'kubernetes', 'serverless', 'microservice', 'integration']
+        matches = sum(1 for kw in keywords if kw in desc_lower)
+        return min(matches / 3, 1.0)  # Normalize: 3+ keywords = 1.0
+    
+    # Track data completeness for confidence
+    fields_present = 0
+    total_fields = 8
+    
+    # === 1. SCALE (0-1) === 40% weight
+    # Components: 50% Revenue, 30% Funding, 20% Employee
+    
+    # Revenue Range
+    revenue_range = enrichment_data.get('revenue_range', '')
+    revenue_score = 0
+    if revenue_range and revenue_range != 'Unknown':
+        fields_present += 1
+        revenue_mid = extract_midpoint(revenue_range)
+        # Normalize: $0-$100M range
+        revenue_score = normalize(revenue_mid / 1_000_000, 100)
+    
+    # Funding Stage
+    funding_stage = enrichment_data.get('funding_stage', '')
+    funding_score = 0
+    if funding_stage and funding_stage != 'Unknown':
+        fields_present += 1
+        stage_scores = {
+            'Seed': 0.8, 'Pre-Seed': 0.7,
+            'Series A': 1.0, 'Series B': 1.0, 'Series C': 1.0,
+            'Series D': 0.7, 'Series E': 0.6, 'Series F': 0.5,
+            'IPO': 0.4, 'Acquired': 0.3, 'Bootstrapped': 0.5
+        }
+        for stage_key, score in stage_scores.items():
+            if stage_key.lower() in funding_stage.lower():
+                funding_score = score
+                break
+    
+    # Employee Range
+    employee_range = enrichment_data.get('employee_range', '')
+    employee_score = 0
+    if employee_range and employee_range != 'Unknown':
+        fields_present += 1
+        employee_mid = extract_midpoint(employee_range)
+        # Normalize: 0-5000 range
+        employee_score = normalize(employee_mid, 5000)
+    
+    scale = 0.50 * revenue_score + 0.30 * funding_score + 0.20 * employee_score
+    
+    # === 2. DEV INTENSITY (0-1) === 35% weight
+    # Components: 50% Business Type, 30% Revenue Model, 20% Tech Keywords
+    
+    # Business Type
+    business_type = enrichment_data.get('business_type', '')
+    business_type_score = 0
+    if business_type and business_type != 'Unknown':
+        fields_present += 1
+        if 'Digital Native' in business_type:
+            business_type_score = 1.0
+        elif 'Digitally Transformed' in business_type:
+            business_type_score = 0.6
+        elif 'Traditional' in business_type:
+            business_type_score = 0.3
+    
+    # Revenue Model
+    revenue_model = enrichment_data.get('revenue_model', '')
+    revenue_model_score = 0
+    if revenue_model and revenue_model != 'Unknown':
+        fields_present += 1
+        model_lower = revenue_model.lower()
+        if any(x in model_lower for x in ['saas', 'subscription', 'api', 'platform']):
+            revenue_model_score = 1.0
+        elif 'b2b' in model_lower:
+            revenue_model_score = 0.7
+        else:
+            revenue_model_score = 0.4
+    
+    # Tech Keywords in Description
+    description = enrichment_data.get('description', '')
+    tech_keywords_score = has_tech_keywords(description)
+    if description and description != 'Unknown':
+        fields_present += 1
+    
+    dev_intensity = 0.50 * business_type_score + 0.30 * revenue_model_score + 0.20 * tech_keywords_score
+    
+    # === 3. GROWTH (0-1) === 25% weight
+    # Components: 60% Stage, 40% Funding Stage
+    
+    # Stage (Startup/Growth/Established)
+    stage = enrichment_data.get('stage', '')
+    stage_score = 0
+    if stage and stage != 'Unknown':
+        fields_present += 1
+        if 'Startup' in stage:
+            stage_score = 1.0
+        elif 'Growth' in stage:
+            stage_score = 0.7
+        elif 'Established' in stage:
+            stage_score = 0.4
+    
+    # Funding Stage (reuse from scale)
+    funding_growth_score = funding_score  # Already calculated above
+    
+    growth = 0.60 * stage_score + 0.40 * funding_growth_score
+    
+    # === FINAL SCORE ===
+    sam_score = 100 * (0.40 * scale + 0.35 * dev_intensity + 0.25 * growth)
+    
+    # Data confidence based on fields present
+    confidence = fields_present / total_fields
+    
+    # Breakdown for display
+    breakdown = {
+        'scale': round(scale * 100, 1),
+        'scale_components': {
+            'revenue': round(revenue_score * 100, 1),
+            'funding': round(funding_score * 100, 1),
+            'employees': round(employee_score * 100, 1)
+        },
+        'dev_intensity': round(dev_intensity * 100, 1),
+        'dev_intensity_components': {
+            'business_type': round(business_type_score * 100, 1),
+            'revenue_model': round(revenue_model_score * 100, 1),
+            'tech_keywords': round(tech_keywords_score * 100, 1)
+        },
+        'growth': round(growth * 100, 1),
+        'growth_components': {
+            'stage': round(stage_score * 100, 1),
+            'funding_momentum': round(funding_growth_score * 100, 1)
+        }
+    }
+    
+    return round(sam_score, 1), breakdown, round(confidence, 2)
+
+
 async def analyze_with_ai(account_data: dict, model_provider: str, model_name: str, depth: str, use_smart_domain_check: bool = False, use_web_research: bool = False) -> tuple:
     """AI-powered region analysis using LLM"""
     
