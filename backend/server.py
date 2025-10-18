@@ -83,6 +83,10 @@ class EnrichmentData(BaseModel):
     revenue_model: Optional[str] = None  # Subscription, B2B, Commission, Fees, etc.
     stage: Optional[str] = None  # Established, Growth, Startup
     method_used: Optional[str] = None
+    # SAM Score fields
+    sam_score: Optional[float] = None  # 0-100
+    sam_score_breakdown: Optional[Dict] = None  # Detailed breakdown
+    data_confidence: Optional[float] = None  # 0-1 based on data completeness
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class FileUploadResponse(BaseModel):
