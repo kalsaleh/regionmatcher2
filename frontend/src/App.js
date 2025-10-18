@@ -1201,6 +1201,44 @@ function App() {
                               <TableRow>
                                 <TableCell colSpan={20} className="bg-indigo-50/50 border-l-4 border-indigo-500">
                                   <div className="p-4 space-y-4">
+                                    {/* SAM Score Breakdown */}
+                                    {result.sam_score_breakdown && (
+                                      <div className="bg-white p-4 rounded-lg border-2 border-indigo-200">
+                                        <h4 className="text-base font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                                          🎯 SAM Score Breakdown
+                                          <span className="text-2xl font-bold text-indigo-600">{result.sam_score}</span>
+                                        </h4>
+                                        <div className="grid grid-cols-3 gap-4">
+                                          <div className="bg-blue-50 p-3 rounded">
+                                            <div className="text-xs font-semibold text-blue-900 mb-1">Scale (40%)</div>
+                                            <div className="text-lg font-bold text-blue-700">{result.sam_score_breakdown.scale}</div>
+                                            <div className="text-xs text-blue-600 mt-1">
+                                              Revenue: {result.sam_score_breakdown.scale_components?.revenue} | 
+                                              Funding: {result.sam_score_breakdown.scale_components?.funding} | 
+                                              Employees: {result.sam_score_breakdown.scale_components?.employees}
+                                            </div>
+                                          </div>
+                                          <div className="bg-purple-50 p-3 rounded">
+                                            <div className="text-xs font-semibold text-purple-900 mb-1">Dev Intensity (35%)</div>
+                                            <div className="text-lg font-bold text-purple-700">{result.sam_score_breakdown.dev_intensity}</div>
+                                            <div className="text-xs text-purple-600 mt-1">
+                                              Business: {result.sam_score_breakdown.dev_intensity_components?.business_type} | 
+                                              Model: {result.sam_score_breakdown.dev_intensity_components?.revenue_model} | 
+                                              Tech: {result.sam_score_breakdown.dev_intensity_components?.tech_keywords}
+                                            </div>
+                                          </div>
+                                          <div className="bg-green-50 p-3 rounded">
+                                            <div className="text-xs font-semibold text-green-900 mb-1">Growth (25%)</div>
+                                            <div className="text-lg font-bold text-green-700">{result.sam_score_breakdown.growth}</div>
+                                            <div className="text-xs text-green-600 mt-1">
+                                              Stage: {result.sam_score_breakdown.growth_components?.stage} | 
+                                              Funding: {result.sam_score_breakdown.growth_components?.funding_momentum}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+                                    
                                     <div>
                                       <h4 className="text-sm font-bold text-indigo-900 mb-2">📝 Full Description:</h4>
                                       <p className="text-sm text-gray-800 leading-relaxed">
