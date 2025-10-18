@@ -593,6 +593,105 @@ function App() {
               </CardContent>
             </Card>
 
+            {/* Column Customization for Enrichment Mode */}
+            {mode === 'enrichment' && (
+              <Card className="border-2 border-emerald-100 shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b">
+                  <CardTitle className="flex items-center gap-2">
+                    <Settings className="w-5 h-5" />
+                    Customize Columns
+                  </CardTitle>
+                  <CardDescription>
+                    Select which enrichment fields to display in the results table
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-founding"
+                        checked={visibleEnrichmentColumns.founding}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, founding: checked})}
+                      />
+                      <Label htmlFor="col-founding" className="text-sm cursor-pointer">
+                        Founding Info
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-headquarters"
+                        checked={visibleEnrichmentColumns.headquarters}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, headquarters: checked})}
+                      />
+                      <Label htmlFor="col-headquarters" className="text-sm cursor-pointer">
+                        Headquarters
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-employees"
+                        checked={visibleEnrichmentColumns.employees}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, employees: checked})}
+                      />
+                      <Label htmlFor="col-employees" className="text-sm cursor-pointer">
+                        Employees
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-revenue"
+                        checked={visibleEnrichmentColumns.revenue}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, revenue: checked})}
+                      />
+                      <Label htmlFor="col-revenue" className="text-sm cursor-pointer">
+                        Revenue
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-business-type"
+                        checked={visibleEnrichmentColumns.business_type}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, business_type: checked})}
+                      />
+                      <Label htmlFor="col-business-type" className="text-sm cursor-pointer">
+                        Business Type
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-revenue-model"
+                        checked={visibleEnrichmentColumns.revenue_model}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, revenue_model: checked})}
+                      />
+                      <Label htmlFor="col-revenue-model" className="text-sm cursor-pointer">
+                        Revenue Model
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-funding"
+                        checked={visibleEnrichmentColumns.funding}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, funding: checked})}
+                      />
+                      <Label htmlFor="col-funding" className="text-sm cursor-pointer">
+                        Funding
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="col-description"
+                        checked={visibleEnrichmentColumns.description}
+                        onCheckedChange={(checked) => setVisibleEnrichmentColumns({...visibleEnrichmentColumns, description: checked})}
+                      />
+                      <Label htmlFor="col-description" className="text-sm cursor-pointer">
+                        Description
+                      </Label>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Settings Card */}
             <Card className="border-2 border-indigo-100 shadow-lg">
               <CardHeader className="bg-gradient-to-r from-indigo-50 to-purple-50 border-b">
