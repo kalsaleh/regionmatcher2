@@ -914,6 +914,25 @@ async def get_results(mode: str = "classification"):
     if mode == "enrichment":
         # Get enrichment results
         results = await db.enrichments.find({}, {"_id": 0}).to_list(None)
+        
+        # Calculate SAM scores for records that don't have them
+        for item in results:
+            if 'sam_score' not in item or item.get('sam_score') is None:
+                sam_score, breakdown, confidence = calculate_sam_score(item)
+                item['sam_score'] = sam_score
+                item['sam_score_breakdown'] = breakdown
+                item['data_confidence'] = confidence
+                
+                # Update in database
+                await db.enrichments.update_one(
+                    {"id": item["id"]},
+                    {"$set": {
+                        "sam_score": sam_score,
+                        "sam_score_breakdown": breakdown,
+                        "data_confidence": confidence
+                    }}
+                )
+                logging.info(f"Calculated SAM score for {item.get('name')}: {sam_score}")
     else:
         # Get classification results
         results = await db.accounts.find({}, {"_id": 0}).to_list(None)
