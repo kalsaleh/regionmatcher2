@@ -565,12 +565,18 @@ async def process_single_enrichment(account_data: dict, request: AnalysisRequest
             web_research_context
         )
         
+        # Calculate SAM Score
+        sam_score, breakdown, confidence = calculate_sam_score(enriched_data)
+        
         # Create enrichment object
         enrichment = EnrichmentData(
             name=name,
             url=url,
             **enriched_data,
-            method_used=method_name
+            method_used=method_name,
+            sam_score=sam_score,
+            sam_score_breakdown=breakdown,
+            data_confidence=confidence
         )
         
         # Store in database
@@ -580,7 +586,7 @@ async def process_single_enrichment(account_data: dict, request: AnalysisRequest
         
         # Cache the result
         analysis_cache[cache_key] = enrichment
-        logging.info(f"Cached enrichment for {name}")
+        logging.info(f"Cached enrichment for {name} - SAM Score: {sam_score}")
         
         return enrichment
 
