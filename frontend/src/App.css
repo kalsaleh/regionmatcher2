@@ -48,6 +48,14 @@ button, input, select {
   transition: transform 0.2s ease;
 }
 
+/* Line clamp for truncating text */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 /* Badge animations */
 .badge {
   transition: transform 0.2s ease;
