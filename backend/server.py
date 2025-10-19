@@ -960,6 +960,53 @@ async def get_results(mode: str = "classification"):
     return results
 
 
+@api_router.post("/enrichments/deduplicate")
+async def deduplicate_enrichments():
+    """Remove duplicate enrichments, keeping only the most recent for each name+URL combination"""
+    
+    # Get all enrichments
+    all_enrichments = await db.enrichments.find({}).to_list(None)
+    
+    # Group by name+url
+    groups = {}
+    for enrich in all_enrichments:
+        key = (enrich.get('name'), enrich.get('url'))
+        if key not in groups:
+            groups[key] = []
+        groups[key].append(enrich)
+    
+    deleted_count = 0
+    kept_count = 0
+    
+    # For each group, keep only the most recent (by created_at)
+    for key, enrichments in groups.items():
+        if len(enrichments) > 1:
+            # Sort by created_at descending
+            sorted_enrichments = sorted(
+                enrichments, 
+                key=lambda x: x.get('created_at', ''), 
+                reverse=True
+            )
+            
+            # Keep the first (most recent), delete the rest
+            to_delete = sorted_enrichments[1:]
+            for enrich in to_delete:
+                await db.enrichments.delete_one({"_id": enrich["_id"]})
+                deleted_count += 1
+            
+            kept_count += 1
+        else:
+            kept_count += 1
+    
+    return {
+        "message": "Deduplication complete",
+        "deleted": deleted_count,
+        "kept": kept_count,
+        "total_before": len(all_enrichments),
+        "total_after": kept_count
+    }
+
+
 @api_router.delete("/results")
 async def clear_results(mode: str = "classification"):
     """Clear all results"""
