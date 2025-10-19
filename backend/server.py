@@ -579,14 +579,30 @@ async def process_single_enrichment(account_data: dict, request: AnalysisRequest
             data_confidence=confidence
         )
         
-        # Store in database
+        # Check if enrichment already exists in database (by name and URL)
+        existing = await db.enrichments.find_one({
+            "name": name,
+            "url": url
+        })
+        
+        # Store in database (update if exists, insert if new)
         doc = enrichment.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
-        await db.enrichments.insert_one(doc)
+        
+        if existing:
+            # Update existing record
+            await db.enrichments.update_one(
+                {"name": name, "url": url},
+                {"$set": doc}
+            )
+            logging.info(f"Updated existing enrichment for {name} - SAM Score: {sam_score}")
+        else:
+            # Insert new record
+            await db.enrichments.insert_one(doc)
+            logging.info(f"Inserted new enrichment for {name} - SAM Score: {sam_score}")
         
         # Cache the result
         analysis_cache[cache_key] = enrichment
-        logging.info(f"Cached enrichment for {name} - SAM Score: {sam_score}")
         
         return enrichment
 
