@@ -933,16 +933,17 @@ function App() {
                         Map Your Data Fields
                       </h3>
                       <p className="text-xs text-gray-700 mb-3">
-                        Select which columns contain each type of information. Only Name is required.
+                        💡 <strong>Flexible mapping:</strong> Provide either Company Name OR URL column (or both). If only URL is provided, company names will be auto-extracted from domains.
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                          <Label className="text-xs font-semibold">Company Name *</Label>
+                          <Label className="text-xs font-semibold">Company Name (or leave unmapped if you have URL)</Label>
                           <Select value={fieldMapping.name || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, name: val})}>
                             <SelectTrigger className="h-9 text-sm" data-testid="field-name">
-                              <SelectValue placeholder="Select column" />
+                              <SelectValue placeholder="Select column or skip" />
                             </SelectTrigger>
                             <SelectContent>
+                              <SelectItem value="__none__">Not used</SelectItem>
                               {columns.map(col => (
                                 <SelectItem key={col} value={col}>{col}</SelectItem>
                               ))}
@@ -950,10 +951,10 @@ function App() {
                           </Select>
                         </div>
                         <div>
-                          <Label className="text-xs font-semibold">Company URL (Optional)</Label>
+                          <Label className="text-xs font-semibold">Domain/URL (or leave unmapped if you have Name)</Label>
                           <Select value={fieldMapping.url || ''} onValueChange={(val) => setFieldMapping({...fieldMapping, url: val || null})}>
                             <SelectTrigger className="h-9 text-sm" data-testid="field-url">
-                              <SelectValue placeholder="Not used" />
+                              <SelectValue placeholder="Select column or skip" />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="__none__">Not used</SelectItem>
