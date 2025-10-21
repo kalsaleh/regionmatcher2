@@ -893,15 +893,21 @@ function App() {
                 {/* Manual Entry */}
                 <div className="pt-4 border-t">
                   <p className="text-sm font-semibold text-gray-700 mb-3">Or add manually:</p>
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                    <p className="text-xs text-blue-800">
+                      💡 <span className="font-semibold">Flexible Input:</span> Provide either <strong>Company Name</strong> OR <strong>Domain/URL</strong> (or both). 
+                      If only domain is provided, company name will be auto-extracted.
+                    </p>
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <Input 
-                      placeholder="Company Name *"
+                      placeholder="Company Name (or leave blank if providing domain)"
                       value={manualName}
                       onChange={(e) => setManualName(e.target.value)}
                       data-testid="manual-name-input"
                     />
                     <Input 
-                      placeholder="Company URL (Optional)"
+                      placeholder="Domain/URL (e.g., example.com or https://example.com)"
                       value={manualUrl}
                       onChange={(e) => setManualUrl(e.target.value)}
                       data-testid="manual-url-input"
