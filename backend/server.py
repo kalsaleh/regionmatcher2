@@ -517,9 +517,39 @@ async def process_single_enrichment(account_data: dict, request: AnalysisRequest
     else:
         mapped_data = account_data
     
-    # Get name for cache
-    name = str(mapped_data.get('name', 'Unknown'))
-    url = str(mapped_data.get('url', '')) if mapped_data.get('url') else None
+    # Helper function to extract company name from domain
+    def extract_company_name_from_domain(url):
+        if not url:
+            return None
+        # Remove http://, https://, www.
+        import re
+        domain = re.sub(r'^https?://', '', url)
+        domain = re.sub(r'^www\.', '', domain)
+        # Get base domain (before first /)
+        domain = domain.split('/')[0]
+        # Remove TLD (.com, .co.uk, etc)
+        domain = re.sub(r'\.(com|net|org|io|co|ai|dev|app|tech|cloud|xyz|info|biz|uk|us|eu|de|fr|ca|au).*$', '', domain)
+        # Capitalize first letter
+        return domain.capitalize() if domain else None
+    
+    # Get name and URL - prioritize provided name, fallback to domain extraction
+    name = str(mapped_data.get('name', '')).strip()
+    url = str(mapped_data.get('url', '')).strip() if mapped_data.get('url') else None
+    
+    # If no name but URL provided, extract name from domain
+    if not name and url:
+        name = extract_company_name_from_domain(url)
+        if name:
+            logging.info(f"Extracted company name '{name}' from domain '{url}'")
+    
+    # Validation: must have at least name OR url
+    if not name and not url:
+        raise ValueError("Must provide either company name or URL for enrichment")
+    
+    # Use "Unknown" only as last resort
+    if not name:
+        name = "Unknown"
+    
     method_key = '_'.join(sorted(request.methods))
     enrichment_fields_key = '_'.join(sorted(request.enrichment_fields or []))
     cache_key = (name.lower(), url.lower() if url else '', method_key, 'enrichment', enrichment_fields_key)
