@@ -4,10 +4,10 @@ Extracts comprehensive company data using AI analysis
 """
 import logging
 from typing import Dict, List, Optional
-from emergentintegrations.llm.chat import LlmChat, UserMessage
 import os
 import json
 import uuid
+from llm_helper import call_llm
 
 logger = logging.getLogger(__name__)
 
@@ -97,23 +97,20 @@ revenue_model: Subscription
 """
 
     try:
-        api_key = os.environ.get('EMERGENT_LLM_KEY')
-        
-        chat = LlmChat(
-            api_key=api_key,
-            session_id=f"enrichment_{uuid.uuid4()}",
+        # Call LLM directly
+        response = await call_llm(
+            model_provider,
+            model_name,
+            prompt,
             system_message="You are an expert at extracting and analyzing company data."
-        ).with_model(model_provider, model_name)
-        
-        user_message = UserMessage(text=prompt)
-        response = await chat.send_message(user_message)
-        
+        )
+
         # Parse response
         enriched_data = parse_enrichment_response(response, requested_fields)
-        
+
         logger.info(f"Successfully enriched data for {account_data.get('name')}")
         return enriched_data
-        
+
     except Exception as e:
         logger.error(f"Enrichment error: {str(e)}")
         # Return empty dict with Unknown values
