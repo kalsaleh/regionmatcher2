@@ -818,7 +818,7 @@ function App() {
                     </div>
                     
                     <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-teal-200 bg-teal-50/50 hover:border-teal-300 transition-colors">
-                      <Checkbox 
+                      <Checkbox
                         id="ai_gemini_research"
                         checked={selectedMethods.includes('ai_gemini_research')}
                         onCheckedChange={() => toggleMethod('ai_gemini_research')}
@@ -832,6 +832,43 @@ function App() {
                         </Label>
                         <p className="text-sm text-gray-600 mt-1">
                           Combines Gemini AI with live website scraping
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-blue-200 bg-blue-50/50 hover:border-blue-300 transition-colors">
+                      <Checkbox
+                        id="ai_openai"
+                        checked={selectedMethods.includes('ai_openai')}
+                        onCheckedChange={() => toggleMethod('ai_openai')}
+                        data-testid="method-openai"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="ai_openai" className="text-base font-medium cursor-pointer flex items-center gap-2">
+                          <Brain className="w-4 h-4" />
+                          AI Analysis - ChatGPT (GPT-4o)
+                        </Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          OpenAI's GPT-4o for comprehensive analysis
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border-2 border-cyan-200 bg-cyan-50/50 hover:border-cyan-300 transition-colors">
+                      <Checkbox
+                        id="ai_openai_research"
+                        checked={selectedMethods.includes('ai_openai_research')}
+                        onCheckedChange={() => toggleMethod('ai_openai_research')}
+                        data-testid="method-openai-research"
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="ai_openai_research" className="text-base font-medium cursor-pointer flex items-center gap-2">
+                          <Globe className="w-4 h-4" />
+                          AI + Web Research - ChatGPT (GPT-4o)
+                          <Badge variant="secondary" className="ml-2 bg-cyan-100">New</Badge>
+                        </Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Combines GPT-4o with live website scraping
                         </p>
                       </div>
                     </div>

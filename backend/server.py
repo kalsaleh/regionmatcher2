@@ -427,7 +427,7 @@ async def process_single_enrichment(account_data: dict, request: AnalysisRequest
     
     async with semaphore:
         web_research_context = ""
-        if "ai_claude_research" in request.methods or "ai_gemini_research" in request.methods:
+        if "ai_claude_research" in request.methods or "ai_gemini_research" in request.methods or "ai_openai_research" in request.methods:
             try:
                 research_data = await web_research_service.research_company(
                     url=mapped_data.get('url'),
@@ -445,6 +445,10 @@ async def process_single_enrichment(account_data: dict, request: AnalysisRequest
             provider = "anthropic"
             model = "claude-3-5-sonnet-20241022"
             method_name = "AI Enrichment (Claude)"
+        elif "ai_openai" in request.methods or "ai_openai_research" in request.methods:
+            provider = "openai"
+            model = "gpt-4o"
+            method_name = "AI Enrichment (ChatGPT)"
         else:
             provider = "gemini"
             model = "gemini-2.0-flash-exp"
@@ -522,12 +526,16 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
             employees=str(mapped_data.get('employees', '')) if mapped_data.get('employees') else None
         )
         
-        if "ai_claude_research" in request.methods or "ai_gemini_research" in request.methods:
+        if "ai_claude_research" in request.methods or "ai_gemini_research" in request.methods or "ai_openai_research" in request.methods:
             use_web = True
             if "ai_claude_research" in request.methods:
                 provider = "anthropic"
                 model = "claude-3-5-sonnet-20241022"
                 method_name = "AI Analysis with Web Research (Claude)"
+            elif "ai_openai_research" in request.methods:
+                provider = "openai"
+                model = "gpt-4o"
+                method_name = "AI Analysis with Web Research (ChatGPT)"
             else:
                 provider = "gemini"
                 model = "gemini-2.0-flash-exp"
@@ -561,7 +569,17 @@ async def process_single_account(account_data: dict, request: AnalysisRequest, s
             account.justification = detailed_just
             account.confidence = confidence
             account.method_used = "AI Analysis (Gemini)"
-            
+
+        elif "ai_openai" in request.methods:
+            region, short_just, detailed_just, confidence = await analyze_with_ai(
+                mapped_data, "openai", "gpt-4o", request.analysis_depth, use_smart_domain_check=True
+            )
+            account.region = region
+            account.short_justification = short_just
+            account.justification = detailed_just
+            account.confidence = confidence
+            account.method_used = "AI Analysis (ChatGPT)"
+
         elif "domain" in request.methods:
             region, short_just, detailed_just, confidence = analyze_domain(account.url)
             account.region = region

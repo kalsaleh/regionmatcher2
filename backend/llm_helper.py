@@ -4,14 +4,16 @@ LLM Helper - Direct API calls to replace emergentintegrations
 import os
 import anthropic
 import google.generativeai as genai
+from openai import OpenAI
 from typing import Optional
 
-# Configure Google Generative AI
+# Configure API keys
 GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY')
 if GOOGLE_API_KEY:
     genai.configure(api_key=GOOGLE_API_KEY)
 
 ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY')
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 
 async def call_llm(provider: str, model: str, prompt: str, system_message: Optional[str] = None) -> str:
@@ -19,7 +21,7 @@ async def call_llm(provider: str, model: str, prompt: str, system_message: Optio
     Call LLM API directly
 
     Args:
-        provider: 'anthropic' or 'gemini'
+        provider: 'anthropic', 'gemini', or 'openai'
         model: Model name
         prompt: User prompt
         system_message: Optional system message
@@ -56,6 +58,26 @@ async def call_llm(provider: str, model: str, prompt: str, system_message: Optio
 
         response = model_obj.generate_content(prompt)
         return response.text
+
+    elif provider == "openai":
+        if not OPENAI_API_KEY:
+            raise ValueError("OPENAI_API_KEY not set in environment")
+
+        client = OpenAI(api_key=OPENAI_API_KEY)
+
+        messages = []
+        if system_message:
+            messages.append({"role": "system", "content": system_message})
+        messages.append({"role": "user", "content": prompt})
+
+        response = client.chat.completions.create(
+            model=model,
+            messages=messages,
+            max_tokens=2048,
+            temperature=0.7
+        )
+
+        return response.choices[0].message.content
 
     else:
         raise ValueError(f"Unknown provider: {provider}")
